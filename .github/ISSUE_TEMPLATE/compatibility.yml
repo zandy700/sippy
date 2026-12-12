@@ -1,0 +1,58 @@
+name: Compatibility report
+description: Tell us how a store, game or Windows app ran in Sippy.
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. Please remove account names, emails and tokens from anything you paste.
+  - type: input
+    id: app
+    attributes:
+      label: Store, game or app
+      placeholder: e.g. Steam, or "Hades via Steam"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works
+        - Works with problems
+        - Starts but unusable (blank window, crash after start)
+        - Doesn't install or start
+    validations:
+      required: true
+  - type: input
+    id: sippy
+    attributes:
+      label: Sippy version
+      placeholder: About Sippy, e.g. 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac and macOS version
+      placeholder: e.g. MacBook Air M2, macOS 15.2
+    validations:
+      required: true
+  - type: input
+    id: wine
+    attributes:
+      label: Wine engine
+      description: Shown in Sippy's Runtime screen.
+      placeholder: e.g. Sikarugir 10.0_8 (in-app download)
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: Activity → Open logs folder. Paste only the relevant part.
+      render: text

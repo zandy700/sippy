@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sippy · Run Windows game stores on your Mac</title>
+<meta name="description" content="Sippy is a free, open-source Mac app that sets up Steam, Epic Games Store, Battle.net and other Windows stores with Wine, each in its own bottle. macOS 13 or later, Apple Silicon and Intel.">
+<link rel="canonical" href="https://sippy.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://sippy.pages.dev/">
+<link rel="alternate" hreflang="zh-Hans" href="https://sippy.pages.dev/zh/">
+<link rel="alternate" hreflang="x-default" href="https://sippy.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sippy">
+<meta property="og:title" content="Sippy · Run Windows game stores on your Mac">
+<meta property="og:description" content="Free, open-source Mac app that sets up Steam, Epic Games Store, Battle.net and more with Wine. macOS 13+, Apple Silicon and Intel.">
+<meta property="og:url" content="https://sippy.pages.dev/">
+<meta property="og:image" content="https://sippy.pages.dev/assets/sippy-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="The Sippy icon: a pink drink with a blue striped straw on a dark navy tile.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#18212d">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<!--
+THESIS: A Windows-store launcher explained like a drinks menu: one store, one glass (bottle). Refuses the gradient hero + three icon cards.
+OWN-WORLD: Night-café navy (#18212D), a pale rim-white menu card, berry liquid (#FF6F91 to #C2185B) as the one loud field, striped straw blue (#89B8FF) for links, focus and the step line. Rounded system display.
+STORY: Visitor learns what Sippy runs, that it is free and honest about limits, downloads, and follows six steps including the unnotarized "Open Anyway" step.
+FIRST VIEWPORT: Left, headline, lede, berry Download button, GitHub link, preview note. Right, the menu card listing the eight one-click setups. Berry liquid surface rising at the bottom edge.
+FORM: Drinks-menu landing + straw-lined recipe steps.
+-->
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="lang-offer" id="zh-offer" lang="zh-Hans" hidden>
+  <div class="wrap">
+    <p>这个页面有中文版。 <a href="zh/" data-set-lang="zh">切换到中文</a></p>
+    <button type="button" data-dismiss lang="en">Stay in English</button>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap top">
+    <a class="brand" href="./" aria-label="Sippy home">
+      <img src="assets/sippy-192.webp" alt="" width="38" height="38">
+      Sippy
+    </a>
+    <nav aria-label="Main">
+      <a class="navlink" href="#what">What it does</a>
+      <a class="navlink" href="#setup">Setup guide</a>
+      <a class="navlink" href="#faq">FAQ</a>
+      <span class="lang-switch" role="group" aria-label="Language">
+        <a href="./" aria-current="page" lang="en" data-set-lang="en">EN</a>
+        <a href="zh/" lang="zh-Hans" hreflang="zh-Hans" data-set-lang="zh">中文</a>
+      </span>
+      <a class="gh-link" href="https://github.com/zandy700/sippy" aria-label="Sippy on GitHub">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </nav>
+  </div>
+
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Windows game stores, <span class="sip">on your&nbsp;Mac.</span></h1>
+      <p class="lede">Sippy sets up Steam, Epic Games Store, Battle.net and five more with one click. Each one gets its own bottle, running on Wine. Free and open source.</p>
+      <div class="cta">
+        <a class="btn-download" href="download/Sippy.dmg" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+          <span class="label">
+            <strong>Download for Mac</strong>
+            <small>Free · macOS 13+ · Apple Silicon &amp; Intel<span id="dmg-size">3.3 MB</span></small>
+          </span>
+        </a>
+        <a class="source-link" href="https://github.com/zandy700/sippy">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span>View the source on GitHub</span>
+        </a>
+      </div>
+      <p class="preview-note"><span class="tag">0.1.0</span>An early preview. Game compatibility varies, and games with anti-cheat often don't work. <a href="#faq-games">What to expect</a></p>
+    </div>
+
+    <section class="menu" aria-labelledby="menu-title">
+      <svg class="straw" viewBox="0 0 80 62" aria-hidden="true">
+        <path class="glass-straw" d="M26 70V22q0-14 14-14h30"/>
+        <path class="glass-straw-stripes" d="M26 70V22q0-14 14-14h30"/>
+      </svg>
+      <div class="menu-head">
+        <img src="assets/sippy-192.webp" alt="" width="56" height="56">
+        <div>
+          <h2 id="menu-title">One-click setup</h2>
+          <p>Built in, each in its own bottle</p>
+        </div>
+      </div>
+      <ul>
+        <li>Steam<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+        <li>Epic Games Store<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+        <li>Battle.net<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+        <li>EA app<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+        <li>GOG Galaxy<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+        <li>Rockstar Games Launcher<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+        <li>Ubisoft Connect<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+        <li>Quicken Classic<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">Add…</span></li>
+      </ul>
+      <p class="off-menu"><strong>Off the menu:</strong> any other Windows .exe or .msi installer, with <span class="ui">Install from File…</span></p>
+    </section>
+  </div>
+</header>
+
+<main id="main">
+  <section class="band" id="what" aria-labelledby="what-title">
+    <svg class="surface" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave" fill="#ff6f91" d="M-200 30 C 0 6, 200 6, 400 24 S 800 42, 1000 22 S 1400 4, 1640 26 V48 H-200 Z"/>
+      <path class="wave" fill="#d42a68" d="M-200 40 C 0 18, 220 16, 420 32 S 820 50, 1020 30 S 1420 14, 1640 34 V48 H-200 Z"/>
+    </svg>
+    <svg width="0" height="0" aria-hidden="true" focusable="false" class="visually-hidden">
+      <defs>
+        <clipPath id="cup-inside"><path d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/></clipPath>
+      </defs>
+    </svg>
+
+    <div class="wrap">
+      <div class="band-intro">
+        <h2 id="what-title">One store, one bottle.</h2>
+        <p>Sippy runs Windows apps with Wine, the open-source compatibility layer. Every store you set up lives in its own bottle, an isolated Windows environment with its own drive, settings and games. If one gets into a mess, the others don't notice.</p>
+      </div>
+
+      <ul class="glasses" aria-label="Example bottles">
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M64 128 L78 14 Q79 6 87 6 L104 6"/>
+            <path class="glass-straw-stripes" d="M64 128 L78 14 Q79 6 87 6 L104 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 58 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="40" cy="92" r="5"/><circle class="glass-bubble" cx="52" cy="112" r="3"/><circle class="glass-bubble" cx="84" cy="100" r="3.5"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">Steam</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M58 128 L72 14 Q73 6 81 6 L98 6"/>
+            <path class="glass-straw-stripes" d="M58 128 L72 14 Q73 6 81 6 L98 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 76 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="36" cy="104" r="4"/><circle class="glass-bubble" cx="76" cy="118" r="5"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">Battle.net</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M68 128 L80 14 Q81 6 89 6 L106 6"/>
+            <path class="glass-straw-stripes" d="M68 128 L80 14 Q81 6 89 6 L106 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 48 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="44" cy="80" r="4.5"/><circle class="glass-bubble" cx="56" cy="108" r="3"/><circle class="glass-bubble" cx="86" cy="70" r="3"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">Quicken Classic</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M60 128 L74 14 Q75 6 83 6 L100 6"/>
+            <path class="glass-straw-stripes" d="M60 128 L74 14 Q75 6 83 6 L100 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 68 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="40" cy="98" r="3.5"/><circle class="glass-bubble" cx="80" cy="110" r="4.5"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">setup.exe<small>anything else</small></span>
+        </li>
+      </ul>
+
+      <dl class="features">
+        <div>
+          <dt>Eight stores and apps, set up for you</dt>
+          <dd>Steam, Epic Games Store, Battle.net, EA app, GOG Galaxy, Rockstar Games Launcher, Ubisoft Connect and Quicken Classic. You use each publisher's official Windows installer and sign in with your own account. Sippy doesn't bundle or resell anything.</dd>
+        </div>
+        <div>
+          <dt>Run any Windows installer</dt>
+          <dd>Have a game or app with its own setup file? On Home, click <span class="ui">Install from File…</span> (or choose <span class="ui">File → Install a Windows Program…</span>) and pick the .exe or .msi. It gets a bottle of its own.</dd>
+        </div>
+        <div>
+          <dt>Wine, downloaded in the app</dt>
+          <dd>Click <span class="ui">Download Wine</span> and Sippy fetches a tested Wine build (about 260&nbsp;MB), checked against a pinned checksum. Apple Silicon Macs also need Rosetta&nbsp;2.</dd>
+        </div>
+        <div>
+          <dt>English and 简体中文</dt>
+          <dd>The whole interface comes in English and Simplified Chinese.</dd>
+        </div>
+      </dl>
+
+      <figure class="shot">
+        <!-- screenshot: main-window -->
+        <picture>
+          <source srcset="assets/app-en-home-dark.webp" media="(prefers-color-scheme: dark)" width="1600" height="1077">
+          <img src="assets/app-en-home-light.webp" width="1600" height="1077" loading="lazy" decoding="async" alt="Sippy's Home window. Under Installed, Steam, Epic Games Store and Ubisoft Connect tiles each have an Open button. Under Available to Add, Battle.net Desktop App, EA App, GOG Galaxy, Rockstar Games Launcher and Quicken Classic each have an Add… button. Below is Other Windows Programs.">
+        </picture>
+        <figcaption>Home: your installed stores, and the ones you can add.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="setup" id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="setup-title">From download to playing, in six steps.</h2>
+        <p>Only the first launch takes an extra step, because Sippy isn't notarized by Apple. The rest is a click or two at a time.</p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <div class="step-body">
+            <h3>Download Sippy</h3>
+            <p>You'll get a disk image called <code>Sippy.dmg</code>.</p>
+            <a class="btn-download small" href="download/Sippy.dmg" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+              <span class="label"><strong>Download Sippy.dmg</strong></span>
+            </a>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>Drag it to Applications</h3>
+            <p>Open <code>Sippy.dmg</code> and drag the Sippy icon onto the Applications folder. Then eject the disk image.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>Open it the first time</h3>
+            <p>Sippy isn't notarized by Apple, because that needs a paid developer account. So the first time you open it, macOS says it can't verify the app. That's expected, and you only have to allow it once.</p>
+            <div class="os-split">
+              <div class="os">
+                <h4>macOS 15 Sequoia or later</h4>
+                <ol>
+                  <li>Double-click Sippy in Applications. When the warning appears, click <span class="ui">Done</span>.</li>
+                  <li>Open <span class="ui">System Settings</span> → <span class="ui">Privacy &amp; Security</span>.</li>
+                  <li>Scroll down to the message about Sippy and click <span class="ui">Open Anyway</span>.</li>
+                  <li>Confirm with <span class="ui">Open Anyway</span> and your password or Touch&nbsp;ID.</li>
+                </ol>
+              </div>
+              <div class="os">
+                <h4>macOS 13 Ventura or 14 Sonoma</h4>
+                <ol>
+                  <li>Control-click (or right-click) Sippy in Applications and choose <span class="ui">Open</span>.</li>
+                  <li>Click <span class="ui">Open</span> in the dialog.</li>
+                </ol>
+              </div>
+            </div>
+            <p class="reassure">You don't need to turn off Gatekeeper or change any other security setting; this allows Sippy alone. Want to look first? <a href="https://github.com/zandy700/sippy">Every line of the source is on GitHub.</a></p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>Download Wine</h3>
+            <p>The first time you open Sippy, <span class="ui">Home</span> shows <span class="ui">Welcome to Sippy</span>. Click <span class="ui">Download Wine</span>. Sippy downloads a tested Wine build (about 260&nbsp;MB), checks it against a pinned checksum, and starts using it. Already have Wine? Click <span class="ui">I already have Wine…</span> instead.</p>
+            <p>On an Apple Silicon Mac, Wine also needs Rosetta&nbsp;2. If macOS offers to install it, click <span class="ui">Install</span>. Otherwise open Terminal and run <code>softwareupdate --install-rosetta</code>.</p>
+            <p class="reassure">To check Wine later, open <span class="ui">Wine Settings</span> under <span class="ui">Advanced</span> in the sidebar and click <span class="ui">Test with Notepad</span>.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>Add a store</h3>
+            <p>On <span class="ui">Home</span>, find the store under <span class="ui">Available to Add</span> and click <span class="ui">Add…</span>. Under <span class="ui">Get the installer</span>, click <span class="ui">Download Installer</span>. If a store doesn't offer that, click <span class="ui">Open the Download Page</span>, download the Windows version from the publisher, then click <span class="ui">Choose the File…</span>.</p>
+            <p>Click <span class="ui">Install</span>. Sippy makes a bottle for the store and opens its Windows installer. Finish it the way you would on a PC.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>Sign in and play</h3>
+            <p>When the installer finishes, the store moves to <span class="ui">Installed</span> on Home. Click <span class="ui">Open</span> on its tile, sign in with your own account, then install a game from the store's Library and click Play (or Launch).</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div class="faq-side">
+        <h2 id="faq-title">Questions and quick fixes</h2>
+        <p>Something else going on? <a href="https://github.com/zandy700/sippy/issues">Open an issue on GitHub</a> and include what <span class="ui">Activity Log</span> in Sippy shows (the log button is in its toolbar).</p>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>The store window is blank or white<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>Quit the store, then open it again from <span class="ui">Home</span> in Sippy.</p>
+            <p>If it won't close, click <span class="ui">Stop…</span> on its tile. Save any game progress first: this closes every Windows program in that store's bottle right away.</p>
+          </div>
+        </details>
+        <details id="faq-games">
+          <summary>Will my game work?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>It depends on the game, and we can't promise. Compatibility varies from title to title, and Sippy is an early preview.</p>
+            <p>Games that use anti-cheat often don't run under Wine at all, and many online multiplayer games use it. A store that opens and signs in fine can still have games in it that need real Windows.</p>
+          </div>
+        </details>
+        <details>
+          <summary>A game won't start<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>Make sure the store has finished downloading its updates, and that any publisher launcher the game needs (for example Ubisoft Connect or the EA app) is installed in the same bottle and signed in.</p>
+            <p>If the game uses anti-cheat, it most likely won't run under Wine. That's a limit of Wine, not something a setting can fix.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Does Sippy come with Steam and the other stores?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>No. Sippy knows how to set each one up, but you use the official Windows installer from each publisher and sign in with your own accounts. Games download through each store, as they would on a PC.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Is it safe? Is it really open source?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>Sippy is free and open source under the MIT License. All of its code is <a href="https://github.com/zandy700/sippy">on GitHub</a>, where you can read it or build the app yourself.</p>
+            <p>The Wine engine Sippy downloads is checked against a pinned checksum, and the first-launch warning appears only because the app isn't notarized by Apple.</p>
+            <p>Bottles keep each app's settings and files apart, but they aren't a security sandbox: a Windows program can reach your Mac files like any other app you install. Only run installers you trust, from publishers you know.</p>
+          </div>
+        </details>
+        <details>
+          <summary>How do I uninstall it?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>Quit Sippy and drag it from Applications to the Trash. Then delete the folder <code>~/Library/Application Support/Sippy</code>, which holds your bottles and everything installed in them.</p>
+            <p>To find it, choose <span class="ui">Go</span> → <span class="ui">Go to Folder…</span> in Finder and paste the path.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <a class="brand" href="./">
+        <img src="assets/sippy-192.webp" alt="" width="30" height="30">
+        Sippy
+      </a>
+      <span>Version 0.1.0 · Free and open source under the MIT License</span>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="https://github.com/zandy700/sippy">GitHub</a>
+        <a href="#setup">Setup guide</a>
+        <a href="zh/" lang="zh-Hans" hreflang="zh-Hans" data-set-lang="zh">中文</a>
+      </nav>
+    </div>
+    <p class="foot-legal">Sippy runs Windows software with <a href="https://www.winehq.org/">Wine</a>. Sippy is an independent project and is not affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, or CodeWeavers (CrossOver). Product names and trademarks belong to their owners.</p>
+  </div>
+</footer>
+</body>
+</html>

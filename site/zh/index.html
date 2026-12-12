@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sippy · 在 Mac 上运行 Windows 游戏商店</title>
+<meta name="description" content="Sippy 是一款免费开源的 Mac 应用，借助 Wine 一键配置 Steam、Epic Games 商城、战网等 Windows 游戏商店，每个商店各用一个独立容器。支持 macOS 13 及以上版本，Apple 芯片和 Intel 机型均可使用。">
+<link rel="canonical" href="https://sippy.pages.dev/zh/">
+<link rel="alternate" hreflang="en" href="https://sippy.pages.dev/">
+<link rel="alternate" hreflang="zh-Hans" href="https://sippy.pages.dev/zh/">
+<link rel="alternate" hreflang="x-default" href="https://sippy.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sippy">
+<meta property="og:title" content="Sippy · 在 Mac 上运行 Windows 游戏商店">
+<meta property="og:description" content="免费开源的 Mac 应用，借助 Wine 一键配置 Steam、Epic Games 商城、战网等游戏商店。支持 macOS 13 及以上，Apple 芯片与 Intel 均可。">
+<meta property="og:url" content="https://sippy.pages.dev/zh/">
+<meta property="og:image" content="https://sippy.pages.dev/assets/sippy-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Sippy 图标：深蓝底色上，一杯插着蓝白条纹吸管的莓果饮料。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#18212d">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<!-- Design contract: see the comment at the top of /index.html. This page mirrors it in Simplified Chinese. -->
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="hero">
+  <div class="wrap top">
+    <a class="brand" href="./" aria-label="Sippy 首页">
+      <img src="../assets/sippy-192.webp" alt="" width="38" height="38">
+      Sippy
+    </a>
+    <nav aria-label="主导航">
+      <a class="navlink" href="#what">功能</a>
+      <a class="navlink" href="#setup">安装教程</a>
+      <a class="navlink" href="#faq">常见问题</a>
+      <span class="lang-switch" role="group" aria-label="语言">
+        <a href="../" lang="en" hreflang="en" data-set-lang="en">EN</a>
+        <a href="./" aria-current="page" lang="zh-Hans" data-set-lang="zh">中文</a>
+      </span>
+      <a class="gh-link" href="https://github.com/zandy700/sippy" aria-label="Sippy 的 GitHub 仓库">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </nav>
+  </div>
+
+  <div class="wrap hero-grid">
+    <div>
+      <h1><span class="nowrap">把 Windows</span><span class="nowrap">游戏商店，</span><span class="sip nowrap">装进你的 Mac。</span></h1>
+      <p class="lede">Steam、Epic Games 商城、战网等八个商店和应用，在 Sippy 里一键安装。每个商店各用一个独立容器，由 Wine 驱动运行。免费，开源。</p>
+      <div class="cta">
+        <a class="btn-download" href="../download/Sippy.dmg" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+          <span class="label">
+            <strong>下载 Mac 版</strong>
+            <small>免费 · macOS 13+ · Apple 芯片与 Intel<span id="dmg-size">3.3 MB</span></small>
+          </span>
+        </a>
+        <a class="source-link" href="https://github.com/zandy700/sippy">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span>在 GitHub 查看源代码</span>
+        </a>
+      </div>
+      <p class="preview-note"><span class="tag">0.1.0</span>抢先预览版。游戏能否运行因作品而异，带反作弊的游戏多半无法运行。<a href="#faq-games">详细说明</a></p>
+    </div>
+
+    <section class="menu" aria-labelledby="menu-title">
+      <svg class="straw" viewBox="0 0 80 62" aria-hidden="true">
+        <path class="glass-straw" d="M26 70V22q0-14 14-14h30"/>
+        <path class="glass-straw-stripes" d="M26 70V22q0-14 14-14h30"/>
+      </svg>
+      <div class="menu-head">
+        <img src="../assets/sippy-192.webp" alt="" width="56" height="56">
+        <div>
+          <h2 id="menu-title">一键添加</h2>
+          <p>内置支持，每个商店一个容器</p>
+        </div>
+      </div>
+      <ul>
+        <li>Steam<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+        <li>Epic Games 商城<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+        <li>战网<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+        <li>EA app<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+        <li>GOG Galaxy<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+        <li>Rockstar Games Launcher<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+        <li>Ubisoft Connect<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+        <li>Quicken Classic<span class="dots" aria-hidden="true"></span><span class="pill" aria-hidden="true">添加…</span></li>
+      </ul>
+      <p class="off-menu"><strong>菜单之外：</strong>其他 Windows .exe 或 .msi 安装程序，用「<span class="ui">从文件安装…</span>」即可。</p>
+    </section>
+  </div>
+</header>
+
+<main id="main">
+  <section class="band" id="what" aria-labelledby="what-title">
+    <svg class="surface" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave" fill="#ff6f91" d="M-200 30 C 0 6, 200 6, 400 24 S 800 42, 1000 22 S 1400 4, 1640 26 V48 H-200 Z"/>
+      <path class="wave" fill="#d42a68" d="M-200 40 C 0 18, 220 16, 420 32 S 820 50, 1020 30 S 1420 14, 1640 34 V48 H-200 Z"/>
+    </svg>
+    <svg width="0" height="0" aria-hidden="true" focusable="false" class="visually-hidden">
+      <defs>
+        <clipPath id="cup-inside"><path d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/></clipPath>
+      </defs>
+    </svg>
+
+    <div class="wrap">
+      <div class="band-intro">
+        <h2 id="what-title">一个商店，一个容器。</h2>
+        <p>Sippy 借助开源兼容层 Wine 运行 Windows 程序。你安装的每个商店都住在自己的容器里：一个独立的 Windows 环境，有自己的 C 盘、设置和游戏。一个容器出了问题，不会牵连其他容器。</p>
+      </div>
+
+      <ul class="glasses" aria-label="容器示例">
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M64 128 L78 14 Q79 6 87 6 L104 6"/>
+            <path class="glass-straw-stripes" d="M64 128 L78 14 Q79 6 87 6 L104 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 58 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="40" cy="92" r="5"/><circle class="glass-bubble" cx="52" cy="112" r="3"/><circle class="glass-bubble" cx="84" cy="100" r="3.5"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">Steam</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M58 128 L72 14 Q73 6 81 6 L98 6"/>
+            <path class="glass-straw-stripes" d="M58 128 L72 14 Q73 6 81 6 L98 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 76 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="36" cy="104" r="4"/><circle class="glass-bubble" cx="76" cy="118" r="5"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">战网</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M68 128 L80 14 Q81 6 89 6 L106 6"/>
+            <path class="glass-straw-stripes" d="M68 128 L80 14 Q81 6 89 6 L106 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 48 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="44" cy="80" r="4.5"/><circle class="glass-bubble" cx="56" cy="108" r="3"/><circle class="glass-bubble" cx="86" cy="70" r="3"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">Quicken Classic</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 145" aria-hidden="true">
+            <path class="glass-air" d="M17 23 L26 127 Q27 135 36 135 L84 135 Q93 135 94 127 L103 23 Z"/>
+            <path class="glass-straw" d="M60 128 L74 14 Q75 6 83 6 L100 6"/>
+            <path class="glass-straw-stripes" d="M60 128 L74 14 Q75 6 83 6 L100 6"/>
+            <g clip-path="url(#cup-inside)"><g class="glass-liquid-group">
+              <path class="glass-liquid" d="M0 68 q15 -6 30 0 t30 0 t30 0 t30 0 V140 H0 Z"/>
+              <circle class="glass-bubble" cx="40" cy="98" r="3.5"/><circle class="glass-bubble" cx="80" cy="110" r="4.5"/>
+            </g></g>
+            <path class="glass-rim" d="M8 21 H112 M15 23 L24 128 Q25 138 36 138 L84 138 Q95 138 96 128 L105 23"/>
+          </svg>
+          <span class="label">setup.exe<small>其他任意程序</small></span>
+        </li>
+      </ul>
+
+      <dl class="features">
+        <div>
+          <dt>八个商店和应用，帮你装好</dt>
+          <dd>Steam、Epic Games 商城、战网、EA app、GOG Galaxy、Rockstar Games Launcher、Ubisoft Connect 和 Quicken Classic。安装程序一律用各家官方的 Windows 版，账号也是你自己的。Sippy 不打包、不转售任何第三方软件。</dd>
+        </div>
+        <div>
+          <dt>任意 Windows 安装程序</dt>
+          <dd>游戏或软件自带安装程序？在主页点「<span class="ui">从文件安装…</span>」（或选择菜单「<span class="ui">文件 → 安装 Windows 程序…</span>」），选中 .exe 或 .msi 文件就行，它也会有自己的容器。</dd>
+        </div>
+        <div>
+          <dt>应用内直接下载 Wine</dt>
+          <dd>点「<span class="ui">下载 Wine</span>」，Sippy 会下载一个经过测试的 Wine（约 260&nbsp;MB），并用预置的校验值核对文件。Apple 芯片的 Mac 还需要 Rosetta&nbsp;2。</dd>
+        </div>
+        <div>
+          <dt>中英双语界面</dt>
+          <dd>整个界面都有简体中文和英文两种语言。</dd>
+        </div>
+      </dl>
+
+      <figure class="shot">
+        <!-- screenshot: main-window -->
+        <img src="../assets/app-zh-home-light.webp" width="1600" height="1077" loading="lazy" decoding="async" alt="Sippy 的「主页」：「已安装」中有 Steam、Epic Games Store 和 Ubisoft Connect 三张卡片，各带「打开」按钮；「可添加」中的 Battle.net Desktop App、EA App、GOG Galaxy、Rockstar Games Launcher 和 Quicken Classic 各带「添加…」按钮；下方是「其他 Windows 程序」。">
+        <figcaption>主页：已安装的商店，以及还可以添加的商店。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="setup" id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="setup-title">从下载到开玩，六步搞定。</h2>
+        <p>只有第一次打开要多走一步，因为 Sippy 没有经过 Apple 公证。其余步骤都只是点一两下。</p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <div class="step-body">
+            <h3>下载 Sippy</h3>
+            <p>你会得到一个名为 <code>Sippy.dmg</code> 的磁盘映像。</p>
+            <a class="btn-download small" href="../download/Sippy.dmg" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+              <span class="label"><strong>下载 Sippy.dmg</strong></span>
+            </a>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>拖进「应用程序」</h3>
+            <p>打开 <code>Sippy.dmg</code>，把 Sippy 图标拖到「应用程序」文件夹，然后推出磁盘映像。</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>第一次打开</h3>
+            <p>Sippy 没有经过 Apple 公证，因为公证需要付费开发者账号。所以第一次打开时，macOS 会提示无法验证这个应用。这是正常现象，只需要放行一次。</p>
+            <div class="os-split">
+              <div class="os">
+                <h4>macOS 15 Sequoia 及更新版本</h4>
+                <ol>
+                  <li>在「应用程序」里双击 Sippy，出现提示后点「<span class="ui">完成</span>」。</li>
+                  <li>打开「<span class="ui">系统设置</span>」→「<span class="ui">隐私与安全性</span>」。</li>
+                  <li>向下滚动，找到关于 Sippy 的提示，点「<span class="ui">仍要打开</span>」。</li>
+                  <li>在弹出的对话框里再点「<span class="ui">仍要打开</span>」，输入密码或用触控 ID 确认。</li>
+                </ol>
+              </div>
+              <div class="os">
+                <h4>macOS 13 Ventura 或 14 Sonoma</h4>
+                <ol>
+                  <li>按住 Control 键点按（或右键点按）「应用程序」里的 Sippy，选择「<span class="ui">打开</span>」。</li>
+                  <li>在对话框里点「<span class="ui">打开</span>」。</li>
+                </ol>
+              </div>
+            </div>
+            <p class="reassure">不需要关闭“门禁”（Gatekeeper），也不用改其他安全设置，这样只会单独放行 Sippy。想先看看代码？<a href="https://github.com/zandy700/sippy">全部源代码都在 GitHub 上。</a></p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>下载 Wine</h3>
+            <p>第一次打开 Sippy 时，「<span class="ui">主页</span>」会显示「<span class="ui">欢迎使用 Sippy</span>」。点「<span class="ui">下载 Wine</span>」，Sippy 会下载一个经过测试的 Wine（约 260&nbsp;MB），核对校验值后自动启用。已经有 Wine 了？也可以点「<span class="ui">我已经有 Wine…</span>」。</p>
+            <p>如果你的 Mac 是 Apple 芯片，Wine 还需要 Rosetta&nbsp;2。macOS 提示安装时点「<span class="ui">安装</span>」即可；没有提示的话，打开“终端”，运行 <code>softwareupdate --install-rosetta</code>。</p>
+            <p class="reassure">之后想检查 Wine 是否正常，可以在边栏「<span class="ui">高级</span>」中打开「<span class="ui">Wine 设置</span>」，点「<span class="ui">用记事本测试</span>」。</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>添加一个游戏商店</h3>
+            <p>在「<span class="ui">主页</span>」的「<span class="ui">可添加</span>」中找到想要的商店，点「<span class="ui">添加…</span>」。在「<span class="ui">获取安装程序</span>」中点「<span class="ui">下载安装程序</span>」；如果没有这个按钮，点「<span class="ui">打开下载页面</span>」，下载 Windows 版后，再点「<span class="ui">选择该文件…</span>」。</p>
+            <p>点「<span class="ui">安装</span>」。Sippy 会为商店新建一个容器，并打开它的 Windows 安装程序，像在 Windows 电脑上一样走完安装向导即可。</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h3>登录，开玩</h3>
+            <p>安装完成后，该商店会出现在主页的「<span class="ui">已安装</span>」中。点它卡片上的「<span class="ui">打开</span>」，登录你自己的账号，在商店的库（Library）里安装游戏，然后点 Play 或 Launch 开始游戏。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div class="faq-side">
+        <h2 id="faq-title">常见问题</h2>
+        <p>遇到别的问题？欢迎<a href="https://github.com/zandy700/sippy/issues">在 GitHub 上提 issue</a>，附上 Sippy「<span class="ui">活动记录</span>」中的信息（日志按钮在它的工具栏上）。</p>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>商店窗口一片空白怎么办？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>退出这个商店，再从 Sippy 的「<span class="ui">主页</span>」重新打开。</p>
+            <p>如果无法关闭，点卡片上的「<span class="ui">停止…</span>」。请先保存游戏进度：停止会立即关闭该商店所在容器中的所有 Windows 程序。</p>
+          </div>
+        </details>
+        <details id="faq-games">
+          <summary>我的游戏能玩吗？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>要看具体游戏，我们没法打包票。兼容性因作品而异，而且 Sippy 还处在抢先预览阶段。</p>
+            <p>带反作弊系统的游戏在 Wine 下往往根本无法运行，而很多联网对战游戏都带反作弊。商店本身能正常打开、登录，不代表里面的每款游戏都能玩，有些游戏只能在真正的 Windows 上运行。</p>
+          </div>
+        </details>
+        <details>
+          <summary>游戏打不开怎么办？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>先确认商店已经下载完更新；如果游戏还需要发行商自己的启动器（比如 Ubisoft Connect 或 EA app），要装在同一个容器里，并且已经登录。</p>
+            <p>如果游戏带反作弊，大概率无法在 Wine 下运行。这是 Wine 本身的限制，改设置解决不了。</p>
+          </div>
+        </details>
+        <details>
+          <summary>Sippy 自带 Steam 等商店吗？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>不带。Sippy 知道怎么配置它们，但安装程序要用各家官方的 Windows 版，账号也是你自己的。游戏通过各个商店下载，和在 Windows 电脑上一样。</p>
+          </div>
+        </details>
+        <details>
+          <summary>安全吗？真的开源吗？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>Sippy 免费开源，采用 MIT 许可证。全部代码都<a href="https://github.com/zandy700/sippy">在 GitHub 上</a>，你可以自己阅读，也可以自己编译。</p>
+            <p>Sippy 下载的 Wine 引擎会用预置的校验值核对；第一次打开时的系统提示，只是因为应用没有经过 Apple 公证。</p>
+            <p>容器能把各个程序的设置和文件分开，但它不是安全沙盒：Windows 程序和你安装的其他应用一样，可以访问 Mac 上的文件。只运行你信任的、来自正规发行商的安装程序。</p>
+          </div>
+        </details>
+        <details>
+          <summary>怎么卸载？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>退出 Sippy，把它从「应用程序」拖到废纸篓。然后删除 <code>~/Library/Application Support/Sippy</code> 文件夹，你的容器和装在里面的所有东西都在这里。</p>
+            <p>在访达里选择「<span class="ui">前往</span>」→「<span class="ui">前往文件夹…</span>」，粘贴上面的路径就能找到它。</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <a class="brand" href="./">
+        <img src="../assets/sippy-192.webp" alt="" width="30" height="30">
+        Sippy
+      </a>
+      <span>版本 0.1.0 · 免费开源，MIT 许可证</span>
+      <nav class="foot-links" aria-label="页脚">
+        <a href="https://github.com/zandy700/sippy">GitHub</a>
+        <a href="#setup">安装教程</a>
+        <a href="../" lang="en" hreflang="en" data-set-lang="en">English</a>
+      </nav>
+    </div>
+    <p class="foot-legal">Sippy 通过 <a href="https://www.winehq.org/">Wine</a> 运行 Windows 软件。Sippy 是独立项目，与 Valve、Epic Games、暴雪娱乐、艺电（Electronic Arts）、GOG、Rockstar Games、育碧、Quicken 及 CodeWeavers（CrossOver）均无关联，也未获得其认可或赞助。相关产品名称和商标归各自所有者所有。</p>
+  </div>
+</footer>
+</body>
+</html>

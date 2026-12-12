@@ -1,0 +1,31 @@
+# Local runtimes, bottles, logs, build output and private notes
+.local/
+.build/
+.swiftpm/
+dist/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Packaged apps and archives (release downloads are uploaded separately)
+*.app/
+*.app
+*.dmg
+*.zip
+*.tar.xz
+*.partial
+site/download/*
+!site/download/.gitkeep
+
+# Tooling caches that can hold account details
+.wrangler/
+.env
+.env.*
+.dev.vars
+
+# OS and editor noise
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/
