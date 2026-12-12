@@ -29,3 +29,6 @@ __pycache__/
 *.pyc
 .vscode/
 .idea/
+
+# Local code-map output from the graphify git hook (contains absolute local paths)
+graphify-out/
