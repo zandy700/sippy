@@ -1,6 +1,6 @@
 # Third-party notices
 
-Sippy's own source code is released under the [MIT License](LICENSE). Sippy has no third-party Swift package dependencies, and the Sippy app and DMG contain no Wine, DXMT, MoltenVK or store software.
+Sippy's own source code is released under the [MIT License](LICENSE). Sippy has no third-party Swift package dependencies, and the Sippy app and DMG contain no Wine, DXMT, MoltenVK, Legendary or store software.
 
 Sippy can download or launch the software below. Each item comes from its own publisher under its own license, and the MIT License does not apply to any of it.
 
@@ -25,10 +25,23 @@ For exact license texts and corresponding source, see the Sikarugir releases and
 
 The developer script `tools/fetch_runtime.py` can also fetch Wine Devel 11.17 from https://github.com/Gcenx/macOS_Wine_builds (LGPL-2.1-or-later). It is not used by the app's built-in download.
 
+## Legendary (optional in-app download)
+
+When you choose **Set Up Epic Games**, Sippy downloads one standalone build of [Legendary](https://github.com/legendary-gl/legendary), an open-source Epic Games Store client by derrod and contributors, from the project's GitHub releases. Sippy checks it against the SHA-256 below before making it executable, saves it as `Tools/legendary-0.21.1/legendary` in Sippy's data folder, and runs it as a separate program. Legendary keeps its own data (including your Epic sign-in) in the `Epic` folder there.
+
+| File | SHA-256 | Size |
+|---|---|---|
+| [`legendary_macOS_arm64`](https://github.com/legendary-gl/legendary/releases/download/0.21.1/legendary_macOS_arm64) (Apple silicon) | `d87978321dba9cb731fab40c72f0a30bed55baca8b5341ab21024c5733cd837e` | 15,275,984 bytes |
+| [`legendary_macOS_x64`](https://github.com/legendary-gl/legendary/releases/download/0.21.1/legendary_macOS_x64) (Intel) | `3dfab50277284b5bb0104f8710e4ff1d9ff00c992e44f5843fd0c977c5cc99c4` | 15,566,864 bytes |
+
+- **License:** GNU General Public License, version 3. https://github.com/legendary-gl/legendary/blob/0.21.1/LICENSE
+- **Source:** the source for release 0.21.1 is at https://github.com/legendary-gl/legendary/releases/tag/0.21.1 (tag `0.21.1`). The standalone builds are PyInstaller bundles that also contain Python and its libraries under their own licenses.
+- Sippy doesn't modify, bundle or link Legendary; it only starts the downloaded program and reads its output. Sippy's MIT License doesn't apply to Legendary.
+
 ## Store and application installers
 
 Steam, Epic Games Store, Battle.net, EA app, GOG Galaxy, Rockstar Games Launcher, Ubisoft Connect and Quicken Classic installers are downloaded from each publisher's own servers, either by you or by Sippy on your request. Sippy doesn't redistribute them. Each is governed by its publisher's license agreement, which you accept in the installer.
 
 ## Trademarks
 
-All product and company names are trademarks of their respective owners. Sippy is an independent project and isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, CodeWeavers, the Wine project, or the Sikarugir project. Catalog icons are plain monograms drawn by Sippy, not publisher logos.
+All product and company names are trademarks of their respective owners. Sippy is an independent project and isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, CodeWeavers, the Wine project, the Sikarugir project, or the Legendary project. Catalog icons are plain monograms drawn by Sippy, not publisher logos.

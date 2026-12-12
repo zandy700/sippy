@@ -49,7 +49,7 @@ public struct CatalogApp: Identifiable, Hashable, Sendable {
               installer: .init("https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe", "SteamSetup.exe"),
               executablePaths: ["Program Files (x86)/Steam/steam.exe", "Program Files/Steam/steam.exe"]),
         .init(id: "epic", name: "Epic Games Store", publisher: "Epic Games", monogram: "EP", color: 0x68758A,
-              summary: "Install and play games from your Epic library. This setup uses the legacy Windows launcher.",
+              summary: "Epic’s Windows launcher. It can’t install games under Wine: use Epic Games Library instead.",
               downloadPage: URL(string: "https://www.epicgames.com/help/c-32735058/a18308251")!,
               installer: .init("https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi", "EpicGamesLauncherInstaller.msi"),
               executablePaths: ["Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe",

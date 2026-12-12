@@ -5,6 +5,7 @@ import SwiftUI
 /// The everyday screen: the stores you have, one click to open them, and the stores you can add.
 struct HomeView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var epic: EpicLibrary
     @Environment(\.openWindow) private var openWindow
 
     /// Bottles made from an installer file (not from the store catalog) that have run something.
@@ -19,13 +20,18 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 34) {
                 if model.runtime == nil { WelcomeCard() }
 
-                if !installed.isEmpty {
+                if !installed.isEmpty || !epic.playableGames.isEmpty {
                     HomeSection(title: Text("Installed")) {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 230, maximum: 340), spacing: 16)],
                                   alignment: .leading, spacing: 16) {
                             ForEach(installed) { InstalledTile(app: $0) }
+                            ForEach(epic.playableGames) { EpicGameTile(game: $0) }
                         }
                     }
+                }
+
+                HomeSection(title: Text("Epic Games")) {
+                    EpicHomeCard()
                 }
 
                 if !available.isEmpty {

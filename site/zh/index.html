@@ -69,7 +69,7 @@
           <span>在 GitHub 查看源代码</span>
         </a>
       </div>
-      <p class="preview-note"><span class="tag">0.1.0</span>抢先预览版。游戏能否运行因作品而异，带反作弊的游戏多半无法运行。<a href="#faq-games">详细说明</a></p>
+      <p class="preview-note"><span class="tag">0.2.0</span>抢先预览版。游戏能否运行因作品而异，带反作弊的游戏多半无法运行。<a href="#faq-games">详细说明</a></p>
     </div>
 
     <section class="menu" aria-labelledby="menu-title">
@@ -182,6 +182,10 @@
           <dd>游戏或软件自带安装程序？在主页点「<span class="ui">从文件安装…</span>」（或选择菜单「<span class="ui">文件 → 安装 Windows 程序…</span>」），选中 .exe 或 .msi 文件就行，它也会有自己的容器。</dd>
         </div>
         <div>
+          <dt>你的 Epic Games 游戏库</dt>
+          <dd>Epic 官方启动器在 Wine 下无法安装游戏，所以 Sippy 使用免费开源的 Epic 客户端 <a href="https://github.com/derrod/legendary">Legendary</a>。点侧边栏的「<span class="ui">Epic Games</span>」，再点「<span class="ui">设置 Epic Games</span>」，在 Epic 官方页面登录后把显示的代码粘贴回来。你的游戏会列出来，可以「<span class="ui">安装…</span>」「<span class="ui">导入已有文件夹…</span>」或「<span class="ui">开始游戏</span>」。</dd>
+        </div>
+        <div>
           <dt>应用内直接下载 Wine</dt>
           <dd>点「<span class="ui">下载 Wine</span>」，Sippy 会下载一个经过测试的 Wine（约 260&nbsp;MB），并用预置的校验值核对文件。Apple 芯片的 Mac 还需要 Rosetta&nbsp;2。</dd>
         </div>
@@ -287,6 +291,14 @@
             <p>如果无法关闭，点卡片上的「<span class="ui">停止…</span>」。请先保存游戏进度：停止会立即关闭该商店所在容器中的所有 Windows 程序。</p>
           </div>
         </details>
+        <details>
+          <summary>怎么安装 Epic 游戏？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>请用 Sippy 侧边栏里的「<span class="ui">Epic Games</span>」，不要用 Epic Games 商城启动器：Epic 启动器在 Wine 下无法安装游戏（会报错 DP-07）。</p>
+            <p>点「<span class="ui">设置 Epic Games</span>」（Sippy 会下载约 15&nbsp;MB 的 Legendary，并用预置校验值核对），再点「<span class="ui">打开登录页面</span>」。在 Epic 页面登录后，把页面显示的 <code>authorizationCode</code> 粘贴到 Sippy。这个代码只能用一次，也不会被保存。游戏已经在硬盘上？选「<span class="ui">导入已有文件夹…</span>」，不用重新下载。</p>
+            <p>需要先经过其他启动器的游戏（例如要用 Rockstar Games Launcher 的 GTA&nbsp;V）目前可能卡在那个启动器上。</p>
+          </div>
+        </details>
         <details id="faq-games">
           <summary>我的游戏能玩吗？<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
           <div class="answer">
@@ -334,7 +346,7 @@
         <img src="../assets/sippy-192.webp" alt="" width="30" height="30">
         Sippy
       </a>
-      <span>版本 0.1.0 · 免费开源，MIT 许可证</span>
+      <span>版本 0.2.0 · 免费开源，MIT 许可证</span>
       <nav class="foot-links" aria-label="页脚">
         <a href="https://github.com/zandy700/sippy">GitHub</a>
         <a href="#setup">安装教程</a>

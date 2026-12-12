@@ -9,6 +9,7 @@ import SwiftUI
         WindowGroup {
             MainView()
                 .environmentObject(model)
+                .environmentObject(model.epic)
                 .frame(minWidth: 820, minHeight: 520)
         }
         .defaultSize(width: 1040, height: 700)
@@ -56,6 +57,7 @@ extension SidebarItem {
     var title: LocalizedStringKey {
         switch self {
         case .stores: return "Home"
+        case .epic: return "Epic Games"
         case .bottles: return "Bottles"
         case .activity: return "Activity Log"
         case .runtime: return "Wine Settings"
@@ -64,6 +66,7 @@ extension SidebarItem {
     var symbol: String {
         switch self {
         case .stores: return "house"
+        case .epic: return "gamecontroller"
         case .bottles: return "shippingbox"
         case .activity: return "list.bullet.rectangle"
         case .runtime: return "wineglass"

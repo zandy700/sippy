@@ -82,7 +82,7 @@ FORM: Drinks-menu landing + straw-lined recipe steps.
           <span>View the source on GitHub</span>
         </a>
       </div>
-      <p class="preview-note"><span class="tag">0.1.0</span>An early preview. Game compatibility varies, and games with anti-cheat often don't work. <a href="#faq-games">What to expect</a></p>
+      <p class="preview-note"><span class="tag">0.2.0</span>An early preview. Game compatibility varies, and games with anti-cheat often don't work. <a href="#faq-games">What to expect</a></p>
     </div>
 
     <section class="menu" aria-labelledby="menu-title">
@@ -195,6 +195,10 @@ FORM: Drinks-menu landing + straw-lined recipe steps.
           <dd>Have a game or app with its own setup file? On Home, click <span class="ui">Install from File…</span> (or choose <span class="ui">File → Install a Windows Program…</span>) and pick the .exe or .msi. It gets a bottle of its own.</dd>
         </div>
         <div>
+          <dt>Your Epic Games library</dt>
+          <dd>Epic's own launcher can't install games under Wine, so Sippy uses <a href="https://github.com/derrod/legendary">Legendary</a>, a free and open-source Epic client. Click <span class="ui">Epic Games</span> in the sidebar, then <span class="ui">Set Up Epic Games</span>, sign in on Epic's own page, and paste the code it shows. Your games appear with <span class="ui">Install…</span>, <span class="ui">Import Existing Folder…</span> and <span class="ui">Play</span>.</dd>
+        </div>
+        <div>
           <dt>Wine, downloaded in the app</dt>
           <dd>Click <span class="ui">Download Wine</span> and Sippy fetches a tested Wine build (about 260&nbsp;MB), checked against a pinned checksum. Apple Silicon Macs also need Rosetta&nbsp;2.</dd>
         </div>
@@ -302,6 +306,14 @@ FORM: Drinks-menu landing + straw-lined recipe steps.
             <p>If it won't close, click <span class="ui">Stop…</span> on its tile. Save any game progress first: this closes every Windows program in that store's bottle right away.</p>
           </div>
         </details>
+        <details>
+          <summary>How do I install Epic games?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
+          <div class="answer">
+            <p>Use <span class="ui">Epic Games</span> in Sippy's sidebar, not the Epic Games Store launcher: Epic's launcher can't install games under Wine (it stops with error DP-07).</p>
+            <p>Click <span class="ui">Set Up Epic Games</span> (Sippy downloads Legendary, about 15&nbsp;MB, checked against a pinned checksum), then <span class="ui">Open Sign-In Page</span>. Sign in on Epic's page and paste the <code>authorizationCode</code> it shows into Sippy. The code works once and is never saved. Already have the game on disk? Choose <span class="ui">Import Existing Folder…</span> instead of downloading it again.</p>
+            <p>Games that need another launcher to start, such as GTA&nbsp;V with the Rockstar Games Launcher, may not get past that launcher yet.</p>
+          </div>
+        </details>
         <details id="faq-games">
           <summary>Will my game work?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12"/></svg></span></summary>
           <div class="answer">
@@ -349,7 +361,7 @@ FORM: Drinks-menu landing + straw-lined recipe steps.
         <img src="assets/sippy-192.webp" alt="" width="30" height="30">
         Sippy
       </a>
-      <span>Version 0.1.0 · Free and open source under the MIT License</span>
+      <span>Version 0.2.0 · Free and open source under the MIT License</span>
       <nav class="foot-links" aria-label="Footer">
         <a href="https://github.com/zandy700/sippy">GitHub</a>
         <a href="#setup">Setup guide</a>

@@ -2,7 +2,7 @@
 
 Sippy runs Windows game stores and apps on your Mac. You add a store once, sign in inside it, and download and play your games there, the same way you would on a PC.
 
-Everything you need day to day is on **Home**. The **Advanced** section of the sidebar (**Bottles**, **Activity Log**, **Wine Settings**) is for troubleshooting.
+Everything you need day to day is on **Home** and, for Epic games, **Epic Games**. The **Advanced** section of the sidebar (**Bottles**, **Activity Log**, **Wine Settings**) is for troubleshooting.
 
 ## 1. Get Wine
 
@@ -29,7 +29,9 @@ To install into an existing bottle or change the bottle’s name, open **Options
 1. On Home, click **Open** on the store’s tile.
 2. Sign in with the account that owns the game.
 3. In the store’s **Library**, select the game and click **Install**. Keep the default install location.
-4. When the download finishes, click **Play** (Steam) or **Launch** (Epic Games Store).
+4. When the download finishes, click **Play** in the store.
+
+For Epic games, use **Epic Games** in the sidebar instead (section 4): Epic’s own launcher can’t install games under Wine.
 
 ![Home with Steam, Epic Games Store, and Ubisoft Connect installed, each with an Open button](tutorial-images/en/home.png)
 
@@ -37,7 +39,23 @@ While a store is running, its tile says **Running**, and Sippy waits for it befo
 
 If a publisher launcher opens, sign in to the linked account there. For example, a Ubisoft game you own on Steam starts from the Steam library and may open Ubisoft Connect.
 
-## 4. Install other Windows programs
+## 4. Play your Epic games
+
+Epic’s Windows launcher can open under Wine, but it can’t install games there. Sippy talks to Epic through Legendary, a free and open-source Epic Games client, and runs the games with Wine.
+
+1. Click **Epic Games** in the sidebar (or **Set Up…** in the Epic Games card on Home), then click **Set Up Epic Games**. Sippy downloads Legendary (about 15 MB) from GitHub and checks it before using it.
+2. Click **Open Sign-In Page** and sign in to Epic in your browser. The page then shows a short block of text that includes **authorizationCode**. Copy the code (or the whole text), paste it into Sippy and click **Sign In**. A code works once and expires after a few minutes; if it’s refused, open the page again for a new one.
+3. Your games appear under **In Your Library**. Click **Install…** and choose a folder (the default is Sippy’s **Games** folder). A progress bar shows the download, and **Cancel** stops it; installing again later continues where it stopped.
+4. If a game is already on your Mac, for example from Epic’s launcher, choose **Import Existing Folder…** from the game’s **···** menu and select the game’s folder instead of downloading it again.
+5. Click **Play**. Sippy signs in to Epic for the game and runs it in the bottle shown next to **Games run in** (it makes an **Epic Games** bottle the first time if there isn’t one). Installed Epic games also appear on Home under **Installed**.
+
+Some games need a particular Wine. For example, DirectX 12 games such as GTA V Enhanced need a D3DMetal build. Open **Bottles**, select the bottle Epic games run in, and pick another build from the **Wine** menu.
+
+Games with anti-cheat don’t run under Wine: GTA Online and games that use BattlEye or Easy Anti-Cheat will fail. Single-player games have the best chance.
+
+To remove a game, choose **Uninstall…** from its **···** menu; this deletes its files, and it stays in your Epic library. **Sign Out…** is in the **···** menu next to your account name.
+
+## 5. Install other Windows programs
 
 1. On Home, under **Other Windows Programs**, click **Install from File…** (or choose **File → Install a Windows Program…**, ⌘O).
 2. Click **Choose a File…** and pick the program’s Windows **.exe** or **.msi** installer, then click **Install**.
@@ -45,7 +63,7 @@ If a publisher launcher opens, sign in to the linked account there. For example,
 
 If **Open** starts the installer again, choose **Run a Different Program…** from the **···** menu and pick the installed program’s **.exe**. Sippy remembers it for next time.
 
-## 5. Change the language
+## 6. Change the language
 
 Open **Sippy → Settings…** (⌘,) and choose **System Default**, **English**, or **简体中文**. Click **Restart Now** to switch right away. Store and app names stay as their publishers write them.
 

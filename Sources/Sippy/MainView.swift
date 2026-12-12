@@ -14,6 +14,8 @@ struct MainView: View {
             List(selection: sidebarSelection) {
                 Label(SidebarItem.stores.title, systemImage: SidebarItem.stores.symbol)
                     .tag(SidebarItem.stores)
+                Label(SidebarItem.epic.title, systemImage: SidebarItem.epic.symbol)
+                    .tag(SidebarItem.epic)
                 // Everyday use happens on Home. The rest is for troubleshooting and power users.
                 Section {
                     ForEach([SidebarItem.bottles, .activity, .runtime]) { item in
@@ -25,12 +27,16 @@ struct MainView: View {
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                SidebarStatus()
+                VStack(spacing: 0) {
+                    EpicSidebarStatus()
+                    SidebarStatus()
+                }
             }
         } detail: {
             Group {
                 switch model.selectedSection {
                 case .stores: HomeView()
+                case .epic: EpicLibraryView()
                 case .bottles: BottlesView()
                 case .activity: ActivityView()
                 case .runtime: RuntimeView()
@@ -40,8 +46,8 @@ struct MainView: View {
         }
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
-            case .installer(let app): InstallSheet(app: app).environmentObject(model)
-            case .newBottle: CreateBottleSheet().environmentObject(model)
+            case .installer(let app): InstallSheet(app: app).environmentObject(model).environmentObject(model.epic)
+            case .newBottle: CreateBottleSheet().environmentObject(model).environmentObject(model.epic)
             }
         }
         .confirmationDialog(Text("Stop Windows programs in “\(model.activeBottle?.name ?? "")”?"),

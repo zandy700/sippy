@@ -109,6 +109,7 @@ private struct BottleDetail: View {
                     BottleStatusLabel(bottle: bottle).foregroundStyle(.secondary)
                     Spacer()
                 }
+                BottleWineMenu(bottle: bottle)
                 if let message = bottle.lastError {
                     Label {
                         Text(verbatim: AppModel.localizedMessage(message)).fixedSize(horizontal: false, vertical: true)
@@ -130,6 +131,46 @@ private struct BottleDetail: View {
                 .frame(maxWidth: .infinity, minHeight: 80)
                 .background(.background)
         }
+    }
+}
+
+/// The bottle's Wine, with the other Wine builds Sippy knows about. Some games need a particular one,
+/// for example a D3DMetal build for DirectX 12.
+private struct BottleWineMenu: View {
+    @EnvironmentObject var model: AppModel
+    let bottle: Bottle
+
+    var body: some View {
+        let current = URL(fileURLWithPath: bottle.runtimePath)
+        HStack(spacing: 6) {
+            Text("Wine").foregroundStyle(.secondary)
+            Menu {
+                ForEach(model.knownRuntimes, id: \.path) { wine in
+                    Button {
+                        model.setRuntime(wine, for: bottle)
+                    } label: {
+                        if wine.path == current.path {
+                            Label { Text(verbatim: WineRuntimeChoices.displayName(for: wine)) } icon: { Image(systemName: "checkmark") }
+                        } else {
+                            Text(verbatim: WineRuntimeChoices.displayName(for: wine))
+                        }
+                    }
+                }
+                Divider()
+                Button("Choose…") { model.chooseRuntime(for: bottle) }
+            } label: {
+                Text(verbatim: WineRuntimeChoices.displayName(for: current))
+            }
+            .fixedSize()
+            .disabled(model.activeBottle?.id == bottle.id || bottle.state == .creating)
+            .help(Text(verbatim: bottle.runtimePath))
+            if (try? WineRuntime(selection: current)) == nil {
+                Label { Text("This Wine is missing. Choose another.") } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+            }
+        }
+        .font(.callout)
     }
 }
 

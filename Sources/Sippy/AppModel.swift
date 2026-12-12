@@ -24,6 +24,10 @@ import UniformTypeIdentifiers
     @Published var lastLog: URL?
     @Published var activeBottle: Bottle?
     let store: BottleStore
+    /// Epic Games through Legendary (EpicLibrary.swift).
+    let epic: EpicLibrary
+    /// settings.json: "runtime" (Wine for new bottles) and "epicBottle" (the bottle Epic games run in).
+    @Published private(set) var settings: [String: String] = [:]
     private var settingsURL: URL { store.root.appendingPathComponent("settings.json") }
 
     init() {
@@ -31,12 +35,16 @@ import UniformTypeIdentifiers
         let root = (info["OBWorkspaceDataRoot"] as? String).map { URL(fileURLWithPath: $0) }
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Sippy")
         store = BottleStore(root: root)
+        epic = EpicLibrary(dataRoot: root.standardizedFileURL)
         do {
             try store.prepare()
             bottles = try store.load()
             if FileManager.default.fileExists(atPath: settingsURL.path) {
-                let values = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: settingsURL))
-                runtimePath = values["runtime"] ?? ""
+                settings = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: settingsURL))
+            }
+            // settings.json may hold only other settings (such as the Epic bottle) and no Wine choice yet.
+            if let saved = settings["runtime"] {
+                runtimePath = saved
             } else if let candidate = info["OBDevelopmentRuntime"] as? String,
                       let runtime = try? WineRuntime(selection: URL(fileURLWithPath: candidate)) {
                 runtimePath = runtime.executable.path
@@ -50,6 +58,15 @@ import UniformTypeIdentifiers
                 try store.save(bottles[index])
             }
         } catch { self.error = Self.message(for: error) }
+        epic.attach(to: self)
+    }
+    /// Merges one value into settings.json, keeping the others.
+    func saveSetting(_ key: String, _ value: String?) throws {
+        var updated = settings
+        updated[key] = value
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(updated).write(to: settingsURL, options: .atomic)
+        settings = updated
     }
     var runtime: WineRuntime? { runtimePath.isEmpty ? nil : try? WineRuntime(selection: URL(fileURLWithPath: runtimePath)) }
     func refresh() { do { bottles = try store.load() } catch { self.error = Self.message(for: error) } }
@@ -154,7 +171,7 @@ import UniformTypeIdentifiers
                 guard let self else { return }
                 do {
                     let selected = try WineRuntime(selection: url)
-                    try JSONEncoder().encode(["runtime": selected.executable.path]).write(to: self.settingsURL, options: .atomic)
+                    try self.saveSetting("runtime", selected.executable.path)
                     self.runtimePath = selected.executable.path
                     self.record(String(localized: "Wine selected. New bottles will use this runtime."))
                 } catch { self.error = Self.message(for: error) }
@@ -180,7 +197,7 @@ import UniformTypeIdentifiers
                     }
                 }
                 let selected = try WineRuntime(selection: wine)
-                try JSONEncoder().encode(["runtime": selected.executable.path]).write(to: settingsURL, options: .atomic)
+                try saveSetting("runtime", selected.executable.path)
                 runtimePath = selected.executable.path
                 runtimeInstall = RuntimeInstallState(phase: .installed, fraction: 1)
                 record(String(localized: "Wine selected. New bottles will use this runtime."))
@@ -213,17 +230,20 @@ import UniformTypeIdentifiers
             }
         }
     }
-    func create(name: String, appID: String? = nil, installer: URL? = nil, showBottles: Bool = true) {
+    func create(name: String, appID: String? = nil, installer: URL? = nil, showBottles: Bool = true,
+                then: (@MainActor (Bottle) -> Void)? = nil) {
         guard !busy else { return }
         guard let runtime else { error = String(localized: "Choose a Wine runtime in Wine settings before creating a bottle."); return }
         do {
             let bottle = try store.create(name: name, appID: appID, runtime: runtime.executable)
             refresh(); selectedBottle = bottle.id
             if showBottles { selectedSection = .bottles }
-            initialize(bottle, installer: installer)
+            initialize(bottle, installer: installer, then: then)
         } catch { self.error = Self.message(for: error) }
     }
-    func initialize(_ initial: Bottle, installer: URL? = nil, launchNotepad: Bool = false) {
+    /// `then` runs after the bottle is ready and the operation has finished, so it can start another one.
+    func initialize(_ initial: Bottle, installer: URL? = nil, launchNotepad: Bool = false,
+                    then: (@MainActor (Bottle) -> Void)? = nil) {
         guard !busy else { return }
         runningOperation = true; activeBottle = initial; record(String(localized: "Setting up \(initial.name)…"))
         Task {
@@ -255,6 +275,7 @@ import UniformTypeIdentifiers
                 self.error = message; record("\(bottle.name): \(message)"); refresh()
             }
             runningOperation = false; activeBottle = nil
+            if bottle.state == .ready, self.error == nil { then?(bottle) }
         }
     }
     private func execute(_ bottle: Bottle, file: URL, arguments: [String] = []) async throws {
@@ -290,6 +311,79 @@ import UniformTypeIdentifiers
             initialize(bottle, launchNotepad: true)
         } catch { self.error = Self.message(for: error) }
     }
+    // MARK: Epic games and per-bottle Wine
+
+    /// The name of the Epic game running now, if any (its bottle is `activeBottle`).
+    @Published private(set) var runningEpicApp: String?
+
+    /// Runs an Epic game with the bottle's Wine under the bottle's operation lock, like any program
+    /// Sippy opens, so Stop and the Running state work. Its arguments include a short-lived Epic code,
+    /// so they are not saved in bottle.json or written to the log.
+    func runEpicGame(_ bottle: Bottle, plan: EpicLaunchPlan, appName: String, title: String) {
+        guard !busy, bottle.state == .ready else { return }
+        runningOperation = true; activeBottle = bottle; runningEpicApp = appName
+        record(String(localized: "Starting \(title) in \(bottle.name)…"))
+        Task {
+            do {
+                let runtime = try WineRuntime(selection: URL(fileURLWithPath: bottle.runtimePath))
+                let prefix = store.prefix(bottle.id)
+                let log = store.logURL(for: bottle.id)
+                lastLog = log
+                let result = try await WineRunner.run(plan.invocation(runtime: runtime, prefix: prefix), logURL: log,
+                                                      lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
+                // Launchers often start the game and exit; stay "Running" until the bottle is idle.
+                await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
+                if result.exitCode == 0 {
+                    record(String(localized: "\(title) closed."))
+                } else {
+                    let message = String(localized: "\(title) exited with code \(Int(result.exitCode)). Open the log for details.")
+                    self.error = message; record(message)
+                }
+            } catch { self.error = Self.message(for: error); record(Self.message(for: error)) }
+            runningOperation = false; activeBottle = nil; runningEpicApp = nil
+        }
+    }
+
+    /// Wine builds a bottle can switch to: the default, the ones bottles use, their sibling adapters
+    /// (such as D3DMetal or DXMT variants) and runtimes in Sippy's data folder.
+    var knownRuntimes: [URL] {
+        var seeds = [runtimePath].filter { !$0.isEmpty } + bottles.map(\.runtimePath)
+        if let development = Bundle.main.infoDictionary?["OBDevelopmentRuntime"] as? String { seeds.append(development) }
+        return WineRuntimeChoices.known(seeds: seeds.map { URL(fileURLWithPath: $0) },
+                                        runtimeRoots: [store.root.appendingPathComponent("runtime", isDirectory: true)])
+    }
+    func setRuntime(_ wine: URL, for bottle: Bottle) {
+        guard activeBottle?.id != bottle.id else { error = Self.message(for: BottleError.busy); return }
+        do {
+            let updated = try store.setRuntime(wine, for: bottle.id)
+            refresh()
+            record(String(localized: "\(updated.name) now uses \(WineRuntimeChoices.displayName(for: URL(fileURLWithPath: updated.runtimePath)))."))
+        } catch { self.error = Self.message(for: error) }
+    }
+    func chooseRuntime(for bottle: Bottle) {
+        let panel = NSOpenPanel(); panel.title = String(localized: "Choose Wine")
+        panel.message = String(localized: "Select a Wine app, runtime folder, or wine executable.")
+        panel.prompt = String(localized: "Choose")
+        panel.canChooseDirectories = true; panel.canChooseFiles = true; panel.allowsMultipleSelection = false
+        panel.begin { [weak self] response in
+            guard response == .OK, let url = panel.url else { return }
+            Task { @MainActor [weak self] in self?.setRuntime(url, for: bottle) }
+        }
+    }
+
+    /// The bottle Epic games run in: the one chosen in the Epic library, else a bottle made for it,
+    /// else the bottle of Epic's Windows launcher (games imported from it may need software installed
+    /// there), else none yet (Play creates "Epic Games").
+    var epicBottle: Bottle? {
+        if let id = settings["epicBottle"], let chosen = bottles.first(where: { $0.id.uuidString == id }) { return chosen }
+        return bottles.first { $0.appID == EpicLibrary.bottleAppID }
+            ?? bottles.first { $0.name.compare(EpicLibrary.bottleName, options: [.caseInsensitive]) == .orderedSame }
+            ?? bottles.first { $0.appID == "epic" && $0.state == .ready }
+    }
+    func setEpicBottle(_ bottle: Bottle) {
+        do { try saveSetting("epicBottle", bottle.id.uuidString) } catch { self.error = Self.message(for: error) }
+    }
+
     func showLog() { if let lastLog { NSWorkspace.shared.open(lastLog) } }
     func stopOperation() {
         guard let bottle = activeBottle else { return }
@@ -307,7 +401,7 @@ import UniformTypeIdentifiers
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case stores, bottles, activity, runtime
+    case stores, epic, bottles, activity, runtime
     var id: Self { self }
 }
 

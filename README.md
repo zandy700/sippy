@@ -16,7 +16,8 @@ Sippy is a free, open-source macOS app for installing and opening Windows game s
 ## Features
 
 - **Store setup for 8 apps:** Steam, Epic Games Store, Battle.net, EA app, GOG Galaxy, Rockstar Games Launcher, Ubisoft Connect and Quicken Classic. Sippy downloads the publisher's installer where there's a direct link, or lets you pick the file. Per-store status is in [docs/APPLICATIONS.md](docs/APPLICATIONS.md).
-- **Bottles:** each store or game gets its own Wine prefix, and each bottle remembers its Wine engine and the last app you ran (with its arguments).
+- **Epic Games Library:** Epic's Windows launcher can't install games under Wine, so Sippy can talk to Epic through [Legendary](https://github.com/legendary-gl/legendary), a free and open-source Epic Games client. Sign in, install or import your Epic games, and play them with Wine in a bottle, with download progress, cancel and resume. Sippy downloads Legendary (about 15 MB) only when you set this up, and checks it against a SHA-256 pinned in the source before running it.
+- **Bottles:** each store or game gets its own Wine prefix, and each bottle remembers its Wine engine and the last app you ran (with its arguments). You can switch a bottle to another Wine build under **Bottles**, for example a D3DMetal build for DirectX 12 games.
 - **Run any installer:** run any Windows `.exe` or `.msi` in a new or existing bottle, and open installed programs later.
 - **In-app Wine download:** Sippy doesn't bundle Wine. With one click it can fetch the Sikarugir Wine engine from GitHub and check it against a SHA-256 pinned in the source before extracting. You can also pick your own Wine build. See [docs/RUNTIME.md](docs/RUNTIME.md).
 - **Logs** for every install and launch, a stop button limited to the current bottle, and a Notepad test for checking a Wine engine.
@@ -64,13 +65,14 @@ site/                Website (sippy.pages.dev)
 - **Early and lightly tested.** Steam, Battle.net and Ubisoft Connect reach a readable sign-in screen. Epic and EA install and run but sign-in isn't confirmed yet. GOG Galaxy shows no usable window, and Rockstar fails with error 17. No sign-in or game has been tested through Sippy yet. Details: [docs/APP_TESTS.md](docs/APP_TESTS.md).
 - **Compatibility varies by game.** Sippy is a front end for Wine; if a game doesn't work in Wine on macOS, it won't work in Sippy.
 - **Anti-cheat:** many online games use kernel-level anti-cheat that doesn't run under Wine. Expect those to fail.
-- **One operation at a time** in the UI, and no built-in graphics backend selector yet.
+- **Epic Games through Legendary is new.** Sign-in, install, import and launch follow Legendary's documented commands and are covered by offline checks, but haven't been tested end to end with a real Epic account in Sippy's automated checks. Games with anti-cheat (GTA Online, BattlEye, Easy Anti-Cheat) won't run.
+- **One operation at a time** in the UI. Graphics backends are chosen by picking a bottle's Wine build, not with a separate switch.
 - Some store fixes (EA, Epic, Quicken) were done by hand in testing and aren't automated yet.
 
 Compatibility reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Sippy's source code is under the [MIT License](LICENSE). Wine and the other components Sippy can download keep their own licenses (Wine is LGPL-2.1-or-later). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Sippy's source code is under the [MIT License](LICENSE). Wine and the other components Sippy can download keep their own licenses (Wine is LGPL-2.1-or-later). Legendary is GPL-3.0: Sippy doesn't bundle or link it, but downloads the official release on request and runs it as a separate program. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Sippy is an independent project. It isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, CodeWeavers, or the Wine project. Product names are trademarks of their owners and are used only to identify the software Sippy can install.
