@@ -127,11 +127,14 @@ private struct InstalledTile: View {
             VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .bottomLeading) {
                     StoreArt(app: app)
-                    Image(systemName: app.symbol)
-                        .font(.title2)
-                        .foregroundStyle(.white.opacity(0.75))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .padding(14)
+                    ProgramIcon(executable: model.installedApp(app, in: bottle), size: 44) {
+                        Image(systemName: app.symbol)
+                            .font(.title2)
+                            .foregroundStyle(.white.opacity(0.75))
+                    }
+                    .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(12)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: app.name).font(.title3.weight(.bold))
                             .lineLimit(1).minimumScaleFactor(0.8)
@@ -292,12 +295,13 @@ private struct ProgramRow: View {
         let last = bottle.lastExecutable.map { URL(fileURLWithPath: $0) }
         let running = model.activeBottle?.id == bottle.id
         HStack(spacing: 14) {
-            Image(systemName: "app.fill")
-                .font(.title3)
-                .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.secondary))
-                .accessibilityHidden(true)
+            ProgramIcon(executable: last, size: 40) {
+                Image(systemName: "app.fill")
+                    .font(.title3)
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.secondary))
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: bottle.name).font(.headline)
                 if let last {
@@ -331,5 +335,45 @@ private struct ProgramRow: View {
         }
         .padding(12)
         .background(CardBackground())
+    }
+}
+
+/// The icon stored inside an installed Windows program (read from the .exe on this Mac), or
+/// `fallback` while it loads or if the program has none.
+struct ProgramIcon<Fallback: View>: View {
+    let executable: URL?
+    let size: CGFloat
+    @ViewBuilder let fallback: () -> Fallback
+    @State private var image: NSImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .frame(width: size, height: size)
+            } else {
+                fallback()
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: executable?.path) { image = await ProgramIconCache.shared.icon(for: executable) }
+    }
+}
+
+/// Program icons by file, so each .exe is read once per change.
+@MainActor final class ProgramIconCache {
+    static let shared = ProgramIconCache()
+    private var cache: [String: NSImage?] = [:]
+
+    func icon(for executable: URL?) async -> NSImage? {
+        guard let executable else { return nil }
+        let modified = (try? executable.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        let key = "\(executable.path)|\(modified?.timeIntervalSince1970 ?? 0)"
+        if let known = cache[key] { return known }
+        let image = await Task.detached(priority: .utility) { () -> NSImage? in
+            WindowsIcon.icoData(fromExecutable: executable).flatMap(NSImage.init(data:))
+        }.value
+        cache[key] = image
+        return image
     }
 }

@@ -1,0 +1,297 @@
+{
+  "Package.swift": {
+    "mtime": 1797099179.3336442,
+    "ast_hash": "52621509515e500cde072eff8990c0e8",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/ActivityView.swift": {
+    "mtime": 1797099045.6380181,
+    "ast_hash": "c3aae46708e809bb96ee7957c9250374",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/AppModel.swift": {
+    "mtime": 1797100113.242767,
+    "ast_hash": "0ff084404f99524e918da2adc55d6785",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/BottlesView.swift": {
+    "mtime": 1797099978.1085534,
+    "ast_hash": "18089aadaaa671633e31193f6bbd8df2",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/HomeView.swift": {
+    "mtime": 1797106572.012581,
+    "ast_hash": "ae2d312c0f8960bdee389f906141164d",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/MainView.swift": {
+    "mtime": 1797099941.181215,
+    "ast_hash": "99a04a0932e5a6080158e458b45dbd3b",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/RuntimeView.swift": {
+    "mtime": 1797099986.4235742,
+    "ast_hash": "a7ccc6a092b14178a62b3a37eb28780a",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/SettingsView.swift": {
+    "mtime": 1797099327.222456,
+    "ast_hash": "250edf47bba55c1525c5021981e70d67",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/Sheets.swift": {
+    "mtime": 1797100016.8030715,
+    "ast_hash": "8d9733da188011b9f6c8cac3481bc903",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/SippyApp.swift": {
+    "mtime": 1797099896.8932278,
+    "ast_hash": "ade88b6132b2f2b311795c7a3b0304d3",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/TutorialView.swift": {
+    "mtime": 1797099016.43947,
+    "ast_hash": "d12cc4e42befb86d206b7f966a9e8f2b",
+    "semantic_hash": ""
+  },
+  "Sources/Sippy/WineActions.swift": {
+    "mtime": 1797106417.568111,
+    "ast_hash": "a6c7925f6fd17833fd75824c5c74581c",
+    "semantic_hash": ""
+  },
+  "Sources/SippyCore/BottleStore.swift": {
+    "mtime": 1792824418.5570142,
+    "ast_hash": "c05cb5a4958e460e5fb0a7e1e72fedb7",
+    "semantic_hash": ""
+  },
+  "Sources/SippyCore/Catalog.swift": {
+    "mtime": 1797060918.4462826,
+    "ast_hash": "e1ff74c77977135aaf038130ea462a68",
+    "semantic_hash": ""
+  },
+  "Sources/SippyCore/InstallerFile.swift": {
+    "mtime": 1795588829.9235532,
+    "ast_hash": "7a692bafae102aeab8ba0de24d31eb68",
+    "semantic_hash": ""
+  },
+  "Sources/SippyCore/RuntimeInstaller.swift": {
+    "mtime": 1797099948.5946937,
+    "ast_hash": "6d9eed812a24fa6e7349cb7285843ed3",
+    "semantic_hash": ""
+  },
+  "Sources/SippyCore/SteamSession.swift": {
+    "mtime": 1795662628.8063512,
+    "ast_hash": "0e56d96077586232bb593371144f92f0",
+    "semantic_hash": ""
+  },
+  "Sources/SippyCore/WineRuntime.swift": {
+    "mtime": 1795588829.9465375,
+    "ast_hash": "7d105f43283bc91248253695999b53e9",
+    "semantic_hash": ""
+  },
+  "Tests/CoreChecks/Checks.swift": {
+    "mtime": 1797099965.91728,
+    "ast_hash": "f96a1aada5da662632ef06b6e12d17bb",
+    "semantic_hash": ""
+  },
+  "site/assets/site.js": {
+    "mtime": 1797098926.0762951,
+    "ast_hash": "340745a43dece13634248a57d894a202",
+    "semantic_hash": ""
+  },
+  "tools/build_app.sh": {
+    "mtime": 1797106322.1952987,
+    "ast_hash": "b6f3e1556ca7f11e428ef4bf32461706",
+    "semantic_hash": ""
+  },
+  "tools/fetch_runtime.py": {
+    "mtime": 1792810641.044155,
+    "ast_hash": "3e5bb4c3959cf988a336536173fb5050",
+    "semantic_hash": ""
+  },
+  "tools/fetch_sikarugir_runtime.py": {
+    "mtime": 1797099992.596016,
+    "ast_hash": "ac66de8bf18105570a717cfc96bec469",
+    "semantic_hash": ""
+  },
+  "tools/make_icon.sh": {
+    "mtime": 1797098201.6353796,
+    "ast_hash": "47cd2d4b35ebe2f4d2ddc1ef056bb1e5",
+    "semantic_hash": ""
+  },
+  "tools/make_icon.swift": {
+    "mtime": 1797098183.4427934,
+    "ast_hash": "05506dc3c9db4dda7cfbee4671791a84",
+    "semantic_hash": ""
+  },
+  "tools/package_dmg.sh": {
+    "mtime": 1797099804.0571482,
+    "ast_hash": "8fd2155e071d273f30dc7e67fe7323d5",
+    "semantic_hash": ""
+  },
+  "tools/test.sh": {
+    "mtime": 1792810428.740255,
+    "ast_hash": "92b1d0fa1de4bcaee74020c37d7df43c",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/compatibility.yml": {
+    "mtime": 1797098827.4639156,
+    "ast_hash": "0e205f46f7ed9a996ee008c4b2af5d19",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/config.yml": {
+    "mtime": 1797098827.4655812,
+    "ast_hash": "7bf276d5d38b5b42aea9da845d478205",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1797098827.4623363,
+    "ast_hash": "966dac20f98e09c783304c7b38c87fda",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1797098817.7355201,
+    "ast_hash": "35cb8b492931eab97608b921571340c7",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797098859.7865727,
+    "ast_hash": "d128aade82aece96efcb739850f379fa",
+    "semantic_hash": ""
+  },
+  "README.zh-CN.md": {
+    "mtime": 1797098859.823339,
+    "ast_hash": "0892859c5fbb9d529ec80f1491000761",
+    "semantic_hash": ""
+  },
+  "SECURITY.md": {
+    "mtime": 1797098817.7103992,
+    "ast_hash": "bbb8d77976d82c709fd4797f2b568774",
+    "semantic_hash": ""
+  },
+  "THIRD_PARTY_NOTICES.md": {
+    "mtime": 1797106347.764503,
+    "ast_hash": "c5e745ccce3c43a2251086a0bc826172",
+    "semantic_hash": ""
+  },
+  "docs/APPLICATIONS.md": {
+    "mtime": 1797098739.5640018,
+    "ast_hash": "cc2a995444da60b0d1443f3f68e964ff",
+    "semantic_hash": ""
+  },
+  "docs/APP_TESTS.md": {
+    "mtime": 1797098760.337084,
+    "ast_hash": "3d4f7a72fa11435f9934f7378f1b6861",
+    "semantic_hash": ""
+  },
+  "docs/RUNTIME.md": {
+    "mtime": 1797106347.7641728,
+    "ast_hash": "79c9c1179442b2928e522ed48e4bcac1",
+    "semantic_hash": ""
+  },
+  "docs/TUTORIAL.md": {
+    "mtime": 1797106574.498634,
+    "ast_hash": "aecf86876fded881121bd5172606c8d1",
+    "semantic_hash": ""
+  },
+  "docs/TUTORIAL.zh-Hans.md": {
+    "mtime": 1797106577.9719698,
+    "ast_hash": "ec43f1e6ccb24bbba788192c455c3b7e",
+    "semantic_hash": ""
+  },
+  "docs/VALIDATION.md": {
+    "mtime": 1797098795.0251708,
+    "ast_hash": "e1f6cf4da47f475076be1a0a8396afdd",
+    "semantic_hash": ""
+  },
+  "site/404.html": {
+    "mtime": 1797099115.408765,
+    "ast_hash": "26284401ffe327ffcf1a4a23085899fd",
+    "semantic_hash": ""
+  },
+  "site/index.html": {
+    "mtime": 1797106737.3702,
+    "ast_hash": "6a7ba9fc4df18d88b5866ebd103a8db4",
+    "semantic_hash": ""
+  },
+  "site/robots.txt": {
+    "mtime": 1797099115.4139838,
+    "ast_hash": "2aaf42886fbc2ca26a26a316d2f287fb",
+    "semantic_hash": ""
+  },
+  "site/zh/index.html": {
+    "mtime": 1797106606.1501074,
+    "ast_hash": "9c3a4314bf6512536e28657b72466657",
+    "semantic_hash": ""
+  },
+  "assets/Sippy-1024.png": {
+    "mtime": 1797098201.9465153,
+    "ast_hash": "9d0cb336ce85972428ed623808bd18ad",
+    "semantic_hash": ""
+  },
+  "docs/tutorial-images/en/add-a-store.png": {
+    "mtime": 1797106343.2119267,
+    "ast_hash": "27efb44dd10602dea94a8672c132ce01",
+    "semantic_hash": ""
+  },
+  "docs/tutorial-images/en/get-wine.png": {
+    "mtime": 1797106465.780139,
+    "ast_hash": "a07130ec09eb4848de3f4cd5dd5e97f9",
+    "semantic_hash": ""
+  },
+  "docs/tutorial-images/en/home.png": {
+    "mtime": 1797106343.1519082,
+    "ast_hash": "be9d35222d0433a7d9e21b70fc1db4ef",
+    "semantic_hash": ""
+  },
+  "docs/tutorial-images/zh-Hans/add-a-store.png": {
+    "mtime": 1797106343.390337,
+    "ast_hash": "edfc6e8eedc1069b369d72d172b65ae0",
+    "semantic_hash": ""
+  },
+  "docs/tutorial-images/zh-Hans/get-wine.png": {
+    "mtime": 1797106465.843655,
+    "ast_hash": "1bc14b1ba1757e4da312e60a684f9d2d",
+    "semantic_hash": ""
+  },
+  "docs/tutorial-images/zh-Hans/home.png": {
+    "mtime": 1797106343.333113,
+    "ast_hash": "9d64deaa963619816efa1abce86d5cf3",
+    "semantic_hash": ""
+  },
+  "site/apple-touch-icon.png": {
+    "mtime": 1797098839.4561455,
+    "ast_hash": "4345d83f596e80fecf6407770a964742",
+    "semantic_hash": ""
+  },
+  "site/assets/app-en-home-light.webp": {
+    "mtime": 1797106490.8543277,
+    "ast_hash": "d1ef5be0d7a3195075fdbaa6435ca0b6",
+    "semantic_hash": ""
+  },
+  "site/assets/app-zh-home-light.webp": {
+    "mtime": 1797106490.9700313,
+    "ast_hash": "74085d8314c53e28cf79682e08d4cdb0",
+    "semantic_hash": ""
+  },
+  "site/assets/sippy-192.webp": {
+    "mtime": 1797098839.4354103,
+    "ast_hash": "cad8ae865895c7189a364fac7980a0c2",
+    "semantic_hash": ""
+  },
+  "site/assets/sippy-512.png": {
+    "mtime": 1797098839.3631392,
+    "ast_hash": "2738267c4f5d8cb40d8987b0b8cb9a33",
+    "semantic_hash": ""
+  },
+  "site/favicon-32.png": {
+    "mtime": 1797098839.4751663,
+    "ast_hash": "5f989c71511ba650db94ba2495235156",
+    "semantic_hash": ""
+  },
+  "site/favicon-48.png": {
+    "mtime": 1797098839.494081,
+    "ast_hash": "bd1bdb01c373ed9c4767b598bc8441f0",
+    "semantic_hash": ""
+  }
+}

@@ -175,7 +175,8 @@ func expectThrows(_ message: String, _ action: () throws -> Void) throws {
         }
         print("PASS: delayed prefix readiness retains its lock; missing prefixes remain unready")
         try await runtimeInstallerChecks(root: root.appendingPathComponent("RuntimeInstaller"))
-        print("All 13 core verification groups passed.")
+        try windowsIconChecks()
+        print("All 14 core verification groups passed.")
     }
 }
 
@@ -384,4 +385,61 @@ final class PhaseRecorder: @unchecked Sendable {
     private let lock = NSLock(); private var values: [RuntimeInstallPhase] = []
     func add(_ progress: RuntimeInstallProgress) { lock.withLock { if values.last != progress.phase { values.append(progress.phase) } } }
     var phases: [RuntimeInstallPhase] { lock.withLock { values } }
+}
+
+/// A minimal PE32+ file whose resources hold one icon (`iconBody`) in one icon group.
+func fixtureExecutable(iconBody: Data, groupIconID: UInt16 = 1) -> Data {
+    var file = Data(count: 0x200)
+    func put16(_ value: UInt16, _ at: Int) { file[at] = UInt8(value & 0xFF); file[at + 1] = UInt8(value >> 8) }
+    func put32(_ value: UInt32, _ at: Int) { put16(UInt16(value & 0xFFFF), at); put16(UInt16(value >> 16), at + 2) }
+    put16(0x5A4D, 0); put32(0x40, 0x3C)
+    put32(0x0000_4550, 0x40); put16(0x8664, 0x44); put16(1, 0x46); put16(240, 0x54)
+    let optional = 0x58
+    put16(0x20B, optional)
+    let rsrcRVA: UInt32 = 0x1000
+    // Resource tree, offsets relative to the start of .rsrc.
+    var tree = Data(count: 160)
+    func t16(_ value: UInt16, _ at: Int) { tree[at] = UInt8(value & 0xFF); tree[at + 1] = UInt8(value >> 8) }
+    func t32(_ value: UInt32, _ at: Int) { t16(UInt16(value & 0xFFFF), at); t16(UInt16(value >> 16), at + 2) }
+    func directory(_ at: Int, _ id: UInt32, _ target: UInt32) { t16(1, at + 14); t32(id, at + 16); t32(target, at + 20) }
+    t16(2, 14); t32(3, 16); t32(0x8000_0000 | 32, 20); t32(14, 24); t32(0x8000_0000 | 80, 28)
+    directory(32, 1, 0x8000_0000 | 56); directory(56, 1033, 128)
+    directory(80, 1, 0x8000_0000 | 104); directory(104, 1033, 144)
+    var group = Data([0, 0, 1, 0, 1, 0, 16, 16, 0, 0, 1, 0, 32, 0])
+    group.appendLittleEndianForCheck(UInt32(iconBody.count)); group.appendLittleEndianForCheck(groupIconID)
+    t32(rsrcRVA + 160, 128); t32(UInt32(iconBody.count), 132)
+    t32(rsrcRVA + 160 + UInt32(iconBody.count), 144); t32(UInt32(group.count), 148)
+    let rsrc = tree + iconBody + group
+    put32(rsrcRVA, optional + 112 + 16); put32(UInt32(rsrc.count), optional + 112 + 20)
+    let section = optional + 240
+    for (index, byte) in ".rsrc".utf8.enumerated() { file[section + index] = byte }
+    put32(UInt32(rsrc.count), section + 8); put32(rsrcRVA, section + 12)
+    put32(UInt32(rsrc.count), section + 16); put32(0x200, section + 20)
+    return file + rsrc
+}
+
+extension Data {
+    mutating func appendLittleEndianForCheck<T: FixedWidthInteger>(_ value: T) {
+        Swift.withUnsafeBytes(of: value.littleEndian) { append(contentsOf: $0) }
+    }
+}
+
+func windowsIconChecks() throws {
+    let body = Data("ICON-IMAGE-BYTES".utf8)
+    let executable = fixtureExecutable(iconBody: body)
+    guard let ico = WindowsIcon.icoData(fromPE: executable) else { throw CheckFailure(description: "The fixture executable's icon was not found") }
+    try expect(ico.count == 6 + 16 + body.count, "The extracted .ico has the wrong size")
+    try expect(Array(ico.prefix(6)) == [0, 0, 1, 0, 1, 0], "The .ico header is wrong")
+    try expect(Array(ico[6..<10]) == [16, 16, 0, 0] && ico[18] == 22 && ico[19] == 0, "The .ico directory entry is wrong")
+    try expect(ico.suffix(body.count) == body, "The .ico image bytes differ from the executable's icon")
+    // Malformed input must return nil, never crash or read past the end.
+    for length in stride(from: 0, to: executable.count, by: 7) {
+        _ = WindowsIcon.icoData(fromPE: executable.prefix(length))
+    }
+    try expect(WindowsIcon.icoData(fromPE: executable.prefix(executable.count - body.count - 14)) == nil, "A truncated executable still produced an icon")
+    try expect(WindowsIcon.icoData(fromPE: fixtureExecutable(iconBody: body, groupIconID: 9)) == nil, "An icon group pointing at a missing icon still produced an icon")
+    try expect(WindowsIcon.icoData(fromPE: Data(repeating: 0x4D, count: 4096)) == nil, "Random bytes produced an icon")
+    var corrupted = executable; corrupted[0x58 + 112 + 16] = 0xFF; corrupted[0x58 + 112 + 19] = 0x7F
+    try expect(WindowsIcon.icoData(fromPE: corrupted) == nil, "A resource table outside the file still produced an icon")
+    print("PASS: program icons are read from Windows executables; truncated and corrupted files give no icon")
 }
