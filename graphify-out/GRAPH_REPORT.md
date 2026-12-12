@@ -1,16 +1,16 @@
 # Graph Report - CrossOver  (2026-12-12)
 
 ## Corpus Check
-- 38 files · ~87,581 words
+- 39 files · ~89,217 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 422 nodes · 918 edges · 29 communities (23 shown, 6 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 54 edges (avg confidence: 0.8)
+- 455 nodes · 958 edges · 29 communities (19 shown, 10 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 43 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fd20c629`
+- Built from commit: `7bc23910`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -43,77 +43,73 @@
 - [[_COMMUNITY_package_dmg.sh|package_dmg.sh]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `String` - 65 edges
-2. `AppModel` - 64 edges
-3. `Bottle` - 28 edges
-4. `RuntimeInstaller` - 21 edges
-5. `WineRuntime` - 18 edges
-6. `runtimeInstallerChecks()` - 18 edges
-7. `RuntimeInstallPhase` - 16 edges
-8. `InstallSheet` - 15 edges
-9. `BottleStore` - 15 edges
-10. `RuntimeInstallError` - 13 edges
+1. `String` - 66 edges
+2. `AppModel` - 58 edges
+3. `Bottle` - 26 edges
+4. `RuntimeInstaller` - 20 edges
+5. `WineRuntime` - 16 edges
+6. `InstallSheet` - 15 edges
+7. `BottleStore` - 14 edges
+8. `RuntimeInstallPhase` - 14 edges
+9. `RuntimeInstallError` - 13 edges
+10. `runtimeInstallerChecks()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `CatalogApp` --references--> `String`  [EXTRACTED]
   Sources/Sippy/SippyApp.swift → Tests/CoreChecks/Checks.swift
-- `runtimeInstallerChecks()` --calls--> `RuntimePackage`  [INFERRED]
-  Tests/CoreChecks/Checks.swift → Sources/SippyCore/RuntimeInstaller.swift
-- `runtimeInstallerChecks()` --calls--> `RuntimeInstaller`  [INFERRED]
-  Tests/CoreChecks/Checks.swift → Sources/SippyCore/RuntimeInstaller.swift
-- `runtimeInstallerChecks()` --calls--> `WineRuntime`  [INFERRED]
-  Tests/CoreChecks/Checks.swift → Sources/SippyCore/WineRuntime.swift
-- `AppModel` --references--> `String`  [EXTRACTED]
+- `CatalogApp` --references--> `String`  [EXTRACTED]
+  Sources/Sippy/HomeView.swift → Tests/CoreChecks/Checks.swift
+- `ProgramIconCache` --references--> `String`  [EXTRACTED]
+  Sources/Sippy/HomeView.swift → Tests/CoreChecks/Checks.swift
+- `ActiveSheet` --references--> `String`  [EXTRACTED]
+  Sources/Sippy/AppModel.swift → Tests/CoreChecks/Checks.swift
+- `ActivityEvent` --references--> `String`  [EXTRACTED]
   Sources/Sippy/AppModel.swift → Tests/CoreChecks/Checks.swift
 
 ## Import Cycles
 - None detected.
 
-## Communities (29 total, 6 thin omitted)
+## Communities (29 total, 10 thin omitted)
 
 ### Community 0 - "String"
 Cohesion: 0.07
 Nodes (45): CheckedContinuation, CryptoKit, Double, Equatable, Fetch, Int64, Process, Sendable (+37 more)
 
 ### Community 1 - "AppModel"
-Cohesion: 0.12
-Nodes (21): ObservableObject, Set, AppModel, Bool, CatalogApp, Error, Never, SidebarItem (+13 more)
+Cohesion: 0.13
+Nodes (18): ObservableObject, AppModel, Bool, CatalogApp, Error, Never, SidebarItem, Task (+10 more)
 
 ### Community 2 - "README.md"
 Cohesion: 0.05
 Nodes (38): Build and test, Compatibility reports, Contributing, Pull requests, Fixes applied by hand, Installer sources, Rendering profiles tried, Reporting results (+30 more)
 
 ### Community 3 - "AppModel.swift"
-Cohesion: 0.06
-Nodes (31): CaseIterable, Codable, Foundation, Hashable, Identifiable, Self, ActiveSheet, installer (+23 more)
+Cohesion: 0.08
+Nodes (26): CaseIterable, Identifiable, NSObject, Self, ActiveSheet, installer, newBottle, ActivityEvent (+18 more)
 
 ### Community 4 - "WineRuntime"
-Cohesion: 0.16
-Nodes (14): Darwin, Processes, SteamSession, Bool, Int32, URL, ProcessResult, Bool (+6 more)
+Cohesion: 0.15
+Nodes (13): Darwin, Processes, SteamSession, Bool, Int32, URL, ProcessResult, Bool (+5 more)
 
 ### Community 5 - "runtimeInstallerChecks"
-Cohesion: 0.16
-Nodes (18): Character, CustomStringConvertible, Error, CheckFailure, CoreChecks, expect(), expectThrows(), FetchCounter (+10 more)
+Cohesion: 0.13
+Nodes (25): Bool, Character, CustomStringConvertible, Error, RuntimeInstallPhase, RuntimeInstallProgress, CheckFailure, CoreChecks (+17 more)
 
 ### Community 6 - ".main"
-Cohesion: 0.26
-Nodes (6): BottleStore, URL, UUID, InstallerFile, Bool, URL
-
-### Community 7 - "View"
-Cohesion: 0.24
-Nodes (14): AvailableCard, CardBackground, CatalogActions, CatalogApp, HomeSection, HomeView, InstalledTile, ProgramRow (+6 more)
+Cohesion: 0.11
+Nodes (15): Codable, Foundation, Hashable, State, creating, failed, ready, CatalogApp (+7 more)
 
 ### Community 8 - "BottleError"
 Cohesion: 0.14
 Nodes (14): LocalizedError, InstallerDownloadError, invalidFormat, unavailable, BottleError, busy, duplicateName, invalidExecutable (+6 more)
 
 ### Community 9 - "MainView.swift"
-Cohesion: 0.17
-Nodes (10): Actions, Binding, EmptyState, MainView, ScreenshotLaunchOptions, SidebarStatus, Content, SidebarItem (+2 more)
+Cohesion: 0.06
+Nodes (48): Actions, AppKit, AppModel, Binding, Bottle, Content, Fallback, NSImage (+40 more)
 
 ### Community 10 - "AppKit"
-Cohesion: 0.22
-Nodes (7): AppKit, SippyCore, ActivityView, RuntimeView, SettingsView, CreateBottleSheet, SwiftUI
+Cohesion: 0.25
+Nodes (9): Data, Reader, Data, Int, T, UInt16, URL, WindowsIcon (+1 more)
 
 ### Community 11 - "SippyApp.swift"
 Cohesion: 0.17
@@ -128,48 +124,36 @@ Cohesion: 0.17
 Nodes (11): 1. 准备 Wine, 2. 添加商店, 3. 打开商店并开始游戏, 4. 安装其他 Windows 程序, 5. 切换界面语言, Sippy 使用教程, 关掉窗口后 Steam 仍在运行, 商店窗口空白或卡住 (+3 more)
 
 ### Community 14 - "strokeStraw"
-Cohesion: 0.31
-Nodes (10): CGColor, CGFloat, CGPath, CGPoint, CoreGraphics, linear(), rgb(), strawPath() (+2 more)
-
-### Community 15 - ".urlSession"
-Cohesion: 0.25
-Nodes (7): NSObject, HTTPSInstallerRedirects, HTTPURLResponse, URLRequest, URLSession, URLSessionTask, URLSessionTaskDelegate
+Cohesion: 0.36
+Nodes (9): CGColor, CGFloat, CGPath, CGPoint, CoreGraphics, linear(), rgb(), strawPath() (+1 more)
 
 ### Community 16 - "InstallSheet"
-Cohesion: 0.32
-Nodes (7): InstallSheet, Bool, CatalogApp, Never, Task, URL, Void
-
-### Community 17 - ".step"
-Cohesion: 0.40
-Nodes (3): Content, Int, Text
+Cohesion: 0.19
+Nodes (10): InstallSheet, Bool, CatalogApp, Content, Int, Never, Task, Text (+2 more)
 
 ### Community 19 - "Security"
 Cohesion: 0.50
 Nodes (3): Reporting a problem, Security, What Sippy does and doesn't do
 
-### Community 20 - "WineActions.swift"
-Cohesion: 0.50
-Nodes (3): WineActions, WineInstallFailure, WineInstallProgress
-
 ## Knowledge Gaps
 - **97 isolated node(s):** `PackageDescription`, `UniformTypeIdentifiers`, `stores`, `activity`, `runtime` (+92 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `String` connect `String` to `AppModel`, `AppModel.swift`, `WineRuntime`, `runtimeInstallerChecks`, `.main`, `View`, `BottleError`, `MainView.swift`, `AppKit`, `SippyApp.swift`, `InstallSheet`, `.step`, `TutorialView`?**
-  _High betweenness centrality (0.291) - this node is a cross-community bridge._
-- **Why does `AppModel` connect `AppModel` to `String`, `AppModel.swift`, `WineRuntime`, `.main`, `View`, `MainView.swift`, `AppKit`, `SippyApp.swift`, `InstallSheet`, `WineActions.swift`?**
-  _High betweenness centrality (0.164) - this node is a cross-community bridge._
-- **Why does `Bottle` connect `AppModel` to `String`, `AppModel.swift`, `.main`, `View`, `InstallSheet`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `RuntimeInstaller` (e.g. with `.installRecommendedRuntime()` and `runtimeInstallerChecks()`) actually correct?**
-  _`RuntimeInstaller` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `String` connect `String` to `AppModel`, `AppModel.swift`, `WineRuntime`, `runtimeInstallerChecks`, `.main`, `BottleError`, `MainView.swift`, `SippyApp.swift`, `InstallSheet`?**
+  _High betweenness centrality (0.317) - this node is a cross-community bridge._
+- **Why does `AppModel` connect `AppModel` to `String`, `AppModel.swift`, `MainView.swift`, `SippyApp.swift`, `InstallSheet`?**
+  _High betweenness centrality (0.140) - this node is a cross-community bridge._
+- **Why does `Bottle` connect `AppModel` to `String`, `AppModel.swift`, `.main`, `MainView.swift`, `InstallSheet`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **What connects `PackageDescription`, `UniformTypeIdentifiers`, `stores` to the rest of the system?**
   _97 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `String` be split into smaller, more focused modules?**
   _Cohesion score 0.0741687979539642 - nodes in this community are weakly interconnected._
 - **Should `AppModel` be split into smaller, more focused modules?**
-  _Cohesion score 0.11613475177304965 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12772133526850507 - nodes in this community are weakly interconnected._
+- **Should `README.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.04830917874396135 - nodes in this community are weakly interconnected._

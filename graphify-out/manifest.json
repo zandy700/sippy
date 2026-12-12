@@ -20,8 +20,8 @@
     "semantic_hash": ""
   },
   "Sources/Sippy/HomeView.swift": {
-    "mtime": 1797106572.012581,
-    "ast_hash": "ae2d312c0f8960bdee389f906141164d",
+    "mtime": 1797107173.4430752,
+    "ast_hash": "f5cfc37a91f7d214ef0e6234727228fa",
     "semantic_hash": ""
   },
   "Sources/Sippy/MainView.swift": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "Tests/CoreChecks/Checks.swift": {
-    "mtime": 1797099965.91728,
-    "ast_hash": "f96a1aada5da662632ef06b6e12d17bb",
+    "mtime": 1797107197.7425354,
+    "ast_hash": "ab5dff7258c0ec8e007cdbb9edcaf3db",
     "semantic_hash": ""
   },
   "site/assets/site.js": {
@@ -292,6 +292,11 @@
   "site/favicon-48.png": {
     "mtime": 1797098839.494081,
     "ast_hash": "bd1bdb01c373ed9c4767b598bc8441f0",
+    "semantic_hash": ""
+  },
+  "Sources/SippyCore/WindowsIcon.swift": {
+    "mtime": 1797107134.6015365,
+    "ast_hash": "be987b773b19daa810c5bcc4f5d2c906",
     "semantic_hash": ""
   }
 }
