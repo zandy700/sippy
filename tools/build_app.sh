@@ -34,7 +34,7 @@ import plistlib,sys,pathlib
 app,root=map(pathlib.Path,sys.argv[1:])
 info={"CFBundleIdentifier":"org.sippy.desktop", "CFBundleName":"Sippy",
       "CFBundleExecutable":"Sippy", "CFBundleIconFile":"Sippy", "CFBundlePackageType":"APPL",
-      "CFBundleShortVersionString":"0.3.0", "CFBundleVersion":"3",
+      "CFBundleShortVersionString":"0.3.1", "CFBundleVersion":"4",
       "LSMinimumSystemVersion":"13.0", "NSHighResolutionCapable":True,
       "NSPrincipalClass":"NSApplication",
       "CFBundleDevelopmentRegion":"en", "CFBundleLocalizations":["en","zh-Hans"]}
