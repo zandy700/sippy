@@ -165,5 +165,16 @@ func gameHubChecks(root: URL) throws {
                "commandline.txt was not written")
     try Data("-mine".utf8).write(to: game.appendingPathComponent("commandline.txt"))
     try expect(try !RockstarSupport.writeGTACommandLine(gameDirectory: game), "An existing commandline.txt was replaced")
+    let gtaSettings = prefix.appendingPathComponent("drive_c/users/steamuser/Documents/Rockstar Games/GTAV Enhanced")
+    try FileManager.default.createDirectory(at: gtaSettings, withIntermediateDirectories: true)
+    let settingsXML = gtaSettings.appendingPathComponent("settings.xml")
+    try Data("<Settings>\n    <ScreenWidth value=\"1800\" />\n    <ScreenHeight value=\"1125\" />\n</Settings>\n".utf8).write(to: settingsXML)
+    try expect(try RockstarSupport.fitGTAToScreen(prefix: prefix, width: 1512, fullHeight: 982, belowNotchHeight: 950) == 0,
+               "A GTA resolution for another display was changed")
+    try expect(try RockstarSupport.fitGTAToScreen(prefix: prefix, width: 1800, fullHeight: 1169, belowNotchHeight: 1125) == 1
+               && (try String(contentsOf: settingsXML, encoding: .utf8)).contains("<ScreenHeight value=\"1169\" />"),
+               "GTA was not set to the display's full height")
+    try expect(try RockstarSupport.fitGTAToScreen(prefix: prefix, width: 1800, fullHeight: 1169, belowNotchHeight: 1125) == 0,
+               "GTA's resolution was changed twice")
     print("PASS: Epic games start under the stand-in; Rockstar titles get the DXMT launcher environment and GTA V settings")
 }

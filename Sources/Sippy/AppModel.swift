@@ -427,6 +427,12 @@ import UniformTypeIdentifiers
             await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
             if result.exitCode == 0 { record(String(localized: "Applied the GTA V settings to \(bottle.name).")) }
         }
+        if let screen = NSScreen.screens.first, screen.safeAreaInsets.top > 0 {
+            let frame = screen.frame
+            let fitted = (try? RockstarSupport.fitGTAToScreen(prefix: prefix, width: Int(frame.width), fullHeight: Int(frame.height),
+                                                             belowNotchHeight: Int(frame.height - screen.safeAreaInsets.top))) ?? 0
+            if fitted > 0 { record(String(localized: "Set GTA V to fill the whole screen, including the area beside the notch.")) }
+        }
         if (try? RockstarSupport.writeGTACommandLine(gameDirectory: gameDirectory)) == true {
             record(String(localized: "Turned on stereo sound for GTA V (commandline.txt)."))
         }

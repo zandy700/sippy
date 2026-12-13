@@ -298,3 +298,4 @@
 "Applied the GTA V settings to %@." = "已为“%@”应用 GTA V 设置。";
 "Turned on stereo sound for GTA V (commandline.txt)." = "已为 GTA V 开启立体声（commandline.txt）。";
 "GTA V needs a graphics fix that Sippy can't include. Install it from %@, then play again." = "GTA V 需要一个 Sippy 无法附带的图形修复。请从 %@ 安装，然后重新开始游戏。";
+"Set GTA V to fill the whole screen, including the area beside the notch." = "已将 GTA V 设置为全屏显示，包括刘海两侧的区域。";
