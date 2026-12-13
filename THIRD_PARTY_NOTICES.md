@@ -1,6 +1,6 @@
 # Third-party notices
 
-Sippy's own source code is released under the [MIT License](LICENSE). Sippy has no third-party Swift package dependencies, and the Sippy app and DMG contain no Wine, DXMT, MoltenVK, Legendary or store software.
+Sippy's own source code is released under the [MIT License](LICENSE). Sippy has no third-party Swift package dependencies, and the Sippy app and DMG contain no Wine, DXMT, MoltenVK, Game Porting Toolkit, Legendary or store software.
 
 Sippy can download or launch the software below. Each item comes from its own publisher under its own license, and the MIT License does not apply to any of it.
 
@@ -37,6 +37,18 @@ When you choose **Set Up Epic Games**, Sippy downloads one standalone build of [
 - **License:** GNU General Public License, version 3. https://github.com/legendary-gl/legendary/blob/0.21.1/LICENSE
 - **Source:** the source for release 0.21.1 is at https://github.com/legendary-gl/legendary/releases/tag/0.21.1 (tag `0.21.1`). The standalone builds are PyInstaller bundles that also contain Python and its libraries under their own licenses.
 - Sippy doesn't modify, bundle or link Legendary; it only starts the downloaded program and reads its output. Sippy's MIT License doesn't apply to Legendary.
+
+## Epic launcher stand-in
+
+`EpicGamesLauncher.exe` in the app (`assets/`, built from `tools/epic-parent/EpicGamesLauncher.c` with mingw-w64) is Sippy's own code under Sippy's MIT License. It contains no Epic Games code.
+
+## GameHub components (used in place, not distributed)
+
+When GameHub is installed, Sippy writes small scripts that run GameHub's Wine builds with Apple's Game Porting Toolkit or DXMT from where GameHub keeps them (`~/Library/Application Support/com.gamemac.www`). Sippy doesn't copy, bundle or download any of them, and copies only the free fonts that ship with a Wine build into that Wine's bottles. Each component keeps its own license.
+
+## Community GTA V Enhanced fix (not included)
+
+The GTA V Enhanced graphics fix from [vnahornyi/GameHub-MacOS-Game-Fixes](https://github.com/vnahornyi/GameHub-MacOS-Game-Fixes/tree/main/GTA-V-Enhanced-Epic) has no license, so Sippy doesn't include it. Sippy only checks whether it's in the game folder and applies the plain registry settings and launch option its README describes.
 
 ## Store and application installers
 

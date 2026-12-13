@@ -177,7 +177,8 @@ func expectThrows(_ message: String, _ action: () throws -> Void) throws {
         try await runtimeInstallerChecks(root: root.appendingPathComponent("RuntimeInstaller"))
         try windowsIconChecks()
         try await epicChecks(root: root.appendingPathComponent("Epic"), fakeWine: executable)
-        print("All 22 core verification groups passed.")
+        try gameHubChecks(root: root.appendingPathComponent("GameHub"))
+        print("All 25 core verification groups passed.")
     }
 }
 

@@ -57,6 +57,23 @@ extension BottleStore {
 }
 
 extension WineRunner {
+    /// Stops every Windows program in the prefix (`wineserver -k`) and waits for that to finish.
+    public static func stopAll(runtime: WineRuntime, prefix: URL) async {
+        let server = runtime.executable.deletingLastPathComponent().appendingPathComponent("wineserver")
+        guard FileManager.default.isExecutableFile(atPath: server.path) else { return }
+        let task = Process()
+        task.executableURL = server
+        task.arguments = ["-k"]
+        task.environment = runtime.invocation(prefix: prefix, arguments: []).environment
+        task.standardInput = FileHandle.nullDevice
+        task.standardOutput = FileHandle.nullDevice
+        task.standardError = FileHandle.nullDevice
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            task.terminationHandler = { _ in continuation.resume() }
+            do { try task.run() } catch { task.terminationHandler = nil; continuation.resume() }
+        }
+    }
+
     /// Waits until every Windows program in the prefix has exited (`wineserver -w`). Games started
     /// through a launcher often leave the first program early; this keeps "Running" accurate.
     public static func waitUntilIdle(runtime: WineRuntime, prefix: URL) async {

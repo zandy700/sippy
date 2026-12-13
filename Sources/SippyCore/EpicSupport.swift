@@ -470,12 +470,16 @@ public struct EpicLaunchPlan: Sendable {
         }
     }
 
-    public func invocation(runtime: WineRuntime, prefix: URL,
+    /// `parent` is the Windows path of the Epic launcher stand-in (see `EpicParent`): the game is then
+    /// started as its child, the way Epic's launcher starts games. `extra` is set by Sippy and wins
+    /// over Legendary's environment.
+    public func invocation(runtime: WineRuntime, prefix: URL, parent: String? = nil, extra: [String: String] = [:],
                            inherited: [String: String] = ProcessInfo.processInfo.environment) -> WineInvocation {
-        let base = runtime.invocation(prefix: prefix, arguments: [executable.path] + arguments,
+        let program = parent.map { [$0, WindowsPath.zDrive(executable)] } ?? [executable.path]
+        let base = runtime.invocation(prefix: prefix, arguments: program + arguments,
                                       workingDirectory: workingDirectory, inherited: inherited)
         return WineInvocation(executable: base.executable, arguments: base.arguments,
-                              environment: base.environment.merging(environment) { sippy, _ in sippy },
+                              environment: base.environment.merging(environment) { sippy, _ in sippy }.merging(extra) { _, new in new },
                               workingDirectory: base.workingDirectory)
     }
 }

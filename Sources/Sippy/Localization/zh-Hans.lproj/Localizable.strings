@@ -287,3 +287,14 @@
 "Wine needs Rosetta on this Mac. Open Terminal, run “softwareupdate --install-rosetta”, then try again." = "这台 Mac 需要 Rosetta 才能运行 Wine。请打开“终端”，运行“softwareupdate --install-rosetta”，然后重试。";
 "Wine selected. New bottles will use this runtime." = "已选择 Wine。新容器将使用这个运行环境。";
 "Wine Settings" = "Wine 设置";
+"Added %lld fonts to %@." = "已向“%2$@”添加 %1$lld 个字体。";
+"Couldn't add fonts to %@: %@" = "无法向“%1$@”添加字体：%2$@";
+"Rockstar games need GameHub's Wine. If GameHub is installed, choose a “gamehub-…” Wine for %@ in Bottles." = "Rockstar 游戏需要 GameHub 的 Wine。如果已安装 GameHub，请在“容器”中为“%@”选择名称以“gamehub-”开头的 Wine。";
+"Installing %@ in %@…" = "正在“%2$@”中安装 %1$@…";
+"%@ didn't install in %@. Open the log for details." = "%1$@ 未能在“%2$@”中安装。打开日志查看详情。";
+"Starting the Rockstar Games Launcher once so it can update itself. This takes about a minute…" = "正在首次启动 Rockstar Games Launcher，让它完成自我更新。大约需要一分钟…";
+"The Rockstar Games Launcher is up to date." = "Rockstar Games Launcher 已是最新版本。";
+"The Rockstar Games Launcher didn't finish starting. Open the log for details." = "Rockstar Games Launcher 未能完成启动。打开日志查看详情。";
+"Applied the GTA V settings to %@." = "已为“%@”应用 GTA V 设置。";
+"Turned on stereo sound for GTA V (commandline.txt)." = "已为 GTA V 开启立体声（commandline.txt）。";
+"GTA V needs a graphics fix that Sippy can't include. Install it from %@, then play again." = "GTA V 需要一个 Sippy 无法附带的图形修复。请从 %@ 安装，然后重新开始游戏。";

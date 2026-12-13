@@ -287,3 +287,14 @@
 "Wine needs Rosetta on this Mac. Open Terminal, run “softwareupdate --install-rosetta”, then try again." = "Wine needs Rosetta on this Mac. Open Terminal, run “softwareupdate --install-rosetta”, then try again.";
 "Wine selected. New bottles will use this runtime." = "Wine selected. New bottles will use this runtime.";
 "Wine Settings" = "Wine Settings";
+"Added %lld fonts to %@." = "Added %lld fonts to %@.";
+"Couldn't add fonts to %@: %@" = "Couldn't add fonts to %@: %@";
+"Rockstar games need GameHub's Wine. If GameHub is installed, choose a “gamehub-…” Wine for %@ in Bottles." = "Rockstar games need GameHub's Wine. If GameHub is installed, choose a “gamehub-…” Wine for %@ in Bottles.";
+"Installing %@ in %@…" = "Installing %@ in %@…";
+"%@ didn't install in %@. Open the log for details." = "%@ didn't install in %@. Open the log for details.";
+"Starting the Rockstar Games Launcher once so it can update itself. This takes about a minute…" = "Starting the Rockstar Games Launcher once so it can update itself. This takes about a minute…";
+"The Rockstar Games Launcher is up to date." = "The Rockstar Games Launcher is up to date.";
+"The Rockstar Games Launcher didn't finish starting. Open the log for details." = "The Rockstar Games Launcher didn't finish starting. Open the log for details.";
+"Applied the GTA V settings to %@." = "Applied the GTA V settings to %@.";
+"Turned on stereo sound for GTA V (commandline.txt)." = "Turned on stereo sound for GTA V (commandline.txt).";
+"GTA V needs a graphics fix that Sippy can't include. Install it from %@, then play again." = "GTA V needs a graphics fix that Sippy can't include. Install it from %@, then play again.";
