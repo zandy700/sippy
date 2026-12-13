@@ -1,0 +1,169 @@
+import Foundation
+import SippyCore
+
+/// GameHub's Wine as a bottle runtime, Wine fonts in bottles, the Epic launcher stand-in and the
+/// Rockstar preparation. No GameHub install is needed: a fake one is built under `root`.
+func gameHubChecks(root: URL) throws {
+    let fm = FileManager.default
+    // An apostrophe and a space in the path exercise the adapters' shell quoting.
+    let gameHub = root.appendingPathComponent("Game'Hub Data/wine-engine", isDirectory: true)
+    func write(_ text: String, _ path: String, executable: Bool = false) throws {
+        let file = gameHub.appendingPathComponent(path)
+        try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: file)
+        if executable { try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path) }
+    }
+    let wineDir = "containers/wine_installations/10000073"
+    let fakeWine = "#!/bin/sh\nprintf '%s|%s|%s|%s\\n' \"$WINEMSYNC\" \"$WINEDLLPATH\" \"$WINE_NTDLL_SONAME\" \"$1\"\n"
+    try write(fakeWine, "\(wineDir)/bin/wine", executable: true)
+    try write(fakeWine, "\(wineDir)/bin/wineserver", executable: true)
+    try write(#"{"id": "wine-proton-11.0", "name": "Wine Proton 11.0", "environment": {"WINE_NTDLL_SONAME": "${WINE_PATH}/lib/ntdll.so", "DYLD_INSERT_LIBRARIES": "/evil.dylib", "BAD KEY": "x", "WINEPREFIX": "/elsewhere"}}"#,
+              "\(wineDir)/manifest.json")
+    try write("font", "\(wineDir)/share/wine/fonts/arial.ttf")
+    try write("font", "\(wineDir)/share/wine/fonts/tahoma.ttf")
+    try write("not a font", "\(wineDir)/share/wine/fonts/README")
+    try write(#"{"id": "../escape"}"#, "containers/wine_installations/99/manifest.json")
+    try write(fakeWine, "containers/wine_installations/99/bin/wine", executable: true)
+    try write(#"{"id": "gptk-4.0-2"}"#, "downloads/gptk-4.0-2/manifest.json")
+    try write("", "downloads/gptk-4.0-2/external/libd3dshared.dylib")
+    try write("MZ", "downloads/gptk-4.0-2/wine/x86_64-windows/d3d12.dll")
+    try write(#"{"id": "dxmt-v0.74-for-cef"}"#, "downloads/dxmt-v0.74-for-cef/manifest.json")
+    try write("MZ", "downloads/dxmt-v0.74-for-cef/wine/x86_64-windows/d3d11.dll")
+    try write(#"{"id": "dxmt-v0.80"}"#, "downloads/dxmt-v0.80/manifest.json")
+    try write("MZ", "downloads/dxmt-v0.80/wine/x86_64-windows/d3d11.dll")
+
+    let found = GameHubComponents.discover(root: gameHub)
+    try expect(found.wines.map(\.id) == ["wine-proton-11.0"] && found.gptk.map(\.id) == ["gptk-4.0-2"]
+               && found.dxmtForCEF?.id == "dxmt-v0.74-for-cef", "GameHub components were not found as expected: \(found)")
+    let wineRoot = found.wines[0].directory, gptkRoot = found.gptk[0].directory
+    try expect(found.wines[0].environment == ["WINE_NTDLL_SONAME": wineRoot.appendingPathComponent("lib/ntdll.so").path],
+               "GameHub's Wine environment was not filtered and expanded: \(found.wines[0].environment)")
+
+    let runtimes = root.appendingPathComponent("runtime", isDirectory: true)
+    try fm.createDirectory(at: runtimes.appendingPathComponent("gamehub-old"), withIntermediateDirectories: true)
+    try Data().write(to: runtimes.appendingPathComponent("gamehub-old/.sippy-gamehub"))
+    try fm.createDirectory(at: runtimes.appendingPathComponent("gamehub-wine-proton-9.0"), withIntermediateDirectories: true)
+    let adapters = try found.writeAdapters(into: runtimes)
+    try expect(adapters.map { $0.deletingLastPathComponent().lastPathComponent } == ["launch", "launch-gptk-4.0-2"],
+               "Unexpected GameHub adapters: \(adapters)")
+    try expect(!fm.fileExists(atPath: runtimes.appendingPathComponent("gamehub-old").path)
+               && fm.fileExists(atPath: runtimes.appendingPathComponent("gamehub-wine-proton-9.0").path),
+               "Only Sippy's own stale GameHub folders may be removed")
+    try expect(try found.writeAdapters(into: runtimes) == adapters, "Writing the adapters again changed them")
+    let gptkAdapter = adapters[1]
+    try expect(GameHubComponents.isAdapter(gptkAdapter) && !GameHubComponents.isAdapter(root.appendingPathComponent("wine")),
+               "GameHub adapters are not recognized")
+    try expect(WineRuntimeChoices.displayName(for: gptkAdapter) == "gamehub-wine-proton-11.0 (gptk-4.0-2)",
+               "Unexpected adapter name: \(WineRuntimeChoices.displayName(for: gptkAdapter))")
+    let script = try String(contentsOf: gptkAdapter, encoding: .utf8)
+    try expect(!script.contains("evil") && !script.contains("/elsewhere") && !script.contains("BAD KEY"), "Unsafe manifest entries reached the adapter")
+    let run = Process(); let pipe = Pipe()
+    run.executableURL = gptkAdapter; run.arguments = ["hello"]; run.standardOutput = pipe
+    run.environment = ["PATH": "/usr/bin:/bin"]
+    try run.run(); run.waitUntilExit()
+    let output = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    try expect(output == "1|\(gptkRoot.path)/wine|\(wineRoot.path)/lib/ntdll.so|hello\n",
+               "The GPTK adapter did not set up GameHub's Wine: \(output)")
+    let runtime = try WineRuntime(selection: gptkAdapter)
+    try expect(runtime.installRoot?.resolvingSymlinksInPath() == wineRoot.resolvingSymlinksInPath(),
+               "The adapter's Wine build was not found: \(String(describing: runtime.installRoot))")
+    print("PASS: GameHub's Wine and GPTK become quoted, filtered bottle runtimes; stale ones of Sippy's own are removed")
+
+    // A Sikarugir-style chain: unquoted exec → quoted exec → the build's bin/wine.
+    let bundle = root.appendingPathComponent("rt/wswine.bundle", isDirectory: true)
+    try fm.createDirectory(at: bundle.appendingPathComponent("bin"), withIntermediateDirectories: true)
+    try fm.createDirectory(at: bundle.appendingPathComponent("share/wine/fonts"), withIntermediateDirectories: true)
+    try Data(fakeWine.utf8).write(to: bundle.appendingPathComponent("bin/wine"))
+    for (folder, text) in [("launch", "#!/bin/sh\nexport A=1\nexec '\(bundle.path)/bin/wine' \"$@\"\n"),
+                           ("launch-avx", "#!/bin/sh\nexec \(root.path)/rt/launch/wine \"$@\"\n")] {
+        let file = root.appendingPathComponent("rt/\(folder)/wine")
+        try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: file)
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
+    }
+    try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bundle.appendingPathComponent("bin/wine").path)
+    let chained = try WineRuntime(selection: root.appendingPathComponent("rt/launch-avx/wine"))
+    try expect(chained.fontsDirectory?.resolvingSymlinksInPath() == bundle.appendingPathComponent("share/wine/fonts").resolvingSymlinksInPath(),
+               "Fonts were not found through a chain of adapters")
+
+    let prefix = root.appendingPathComponent("prefix", isDirectory: true)
+    try fm.createDirectory(at: prefix.appendingPathComponent("drive_c/windows/Fonts"), withIntermediateDirectories: true)
+    try Data("mine".utf8).write(to: prefix.appendingPathComponent("drive_c/windows/Fonts/TAHOMA.TTF"))
+    let fonts = try WineRuntime(selection: gptkAdapter).fontsDirectory!
+    try expect(try BottleFonts.install(from: fonts, into: prefix) == 1, "Exactly the one missing font should be copied")
+    try expect(try BottleFonts.install(from: fonts, into: prefix) == 0, "Fonts were copied twice")
+    try expect(try String(contentsOf: prefix.appendingPathComponent("drive_c/windows/Fonts/TAHOMA.TTF"), encoding: .utf8) == "mine"
+               && !fm.fileExists(atPath: prefix.appendingPathComponent("drive_c/windows/Fonts/README").path),
+               "An existing font was replaced or a non-font file was copied")
+    print("PASS: bottles get the missing fonts of their Wine build, found through adapter scripts")
+
+    let stub = root.appendingPathComponent("EpicGamesLauncher.exe")
+    try Data("MZ stub".utf8).write(to: stub)
+    try expect(try EpicParent.install(stub, into: prefix) == "C:\\windows\\command\\EpicGamesLauncher.exe"
+               && (try? Data(contentsOf: prefix.appendingPathComponent("drive_c/windows/command/EpicGamesLauncher.exe"))) == Data("MZ stub".utf8),
+               "The Epic launcher stand-in was not installed")
+    try expect(WindowsPath.zDrive(URL(fileURLWithPath: "/Users/a b/Game/Play.exe")) == "Z:\\Users\\a b\\Game\\Play.exe", "Wrong Z: path")
+
+    let game = root.appendingPathComponent("GTAVEnhanced", isDirectory: true)
+    try fm.createDirectory(at: game.appendingPathComponent("Redistributables"), withIntermediateDirectories: true)
+    try Data("MZ".utf8).write(to: game.appendingPathComponent("PlayGTAV.exe"))
+    try expect(!RockstarSupport.isRockstarTitle(gameDirectory: game), "A plain game was taken for a Rockstar title")
+    try Data().write(to: game.appendingPathComponent("title.rgl"))
+    try expect(RockstarSupport.isRockstarTitle(gameDirectory: game) && !RockstarSupport.hasGTAGraphicsFix(gameDirectory: game),
+               "Rockstar title or missing GTA fix not detected")
+    try Data("MZ".utf8).write(to: game.appendingPathComponent("Redistributables/Rockstar-Games-Launcher.exe"))
+    try Data("MZ".utf8).write(to: game.appendingPathComponent("Redistributables/Social-Club-Setup.exe"))
+    try expect(RockstarSupport.missingInstallers(gameDirectory: game, prefix: prefix).map(\.arguments) == [["/silent"], ["/S", "/t"]],
+               "A fresh bottle should get Social Club, then the launcher")
+    let rockstarDir = prefix.appendingPathComponent("drive_c/Program Files/Rockstar Games", isDirectory: true)
+    try fm.createDirectory(at: rockstarDir.appendingPathComponent("Launcher"), withIntermediateDirectories: true)
+    try Data("MZ".utf8).write(to: rockstarDir.appendingPathComponent("Launcher/Launcher.exe"))
+    try expect(RockstarSupport.missingInstallers(gameDirectory: game, prefix: prefix).map(\.name) == ["Rockstar Games Social Club"],
+               "An installed launcher was installed again")
+    for user in ["steamuser", "Public"] { try fm.createDirectory(at: prefix.appendingPathComponent("drive_c/users/\(user)"), withIntermediateDirectories: true) }
+    try expect(try RockstarSupport.markLauncherFirstRun(prefix: prefix) == 1 && (try RockstarSupport.markLauncherFirstRun(prefix: prefix)) == 0
+               && fm.fileExists(atPath: prefix.appendingPathComponent("drive_c/users/steamuser/AppData/Local/Rockstar Games/Launcher/firstrun.dat").path)
+               && !fm.fileExists(atPath: prefix.appendingPathComponent("drive_c/users/Public/AppData").path),
+               "The launcher's first-run marker was not added once per user")
+    try expect(RockstarSupport.needsWarmUp(prefix: prefix), "A launcher that never started on its own was not warmed up")
+    let launcherLogs = prefix.appendingPathComponent("drive_c/users/steamuser/Documents/Rockstar Games/Launcher", isDirectory: true)
+    try fm.createDirectory(at: launcherLogs, withIntermediateDirectories: true)
+    let before = Date(timeIntervalSinceNow: -5)
+    try Data("[x] [launcher] Starting\n".utf8).write(to: launcherLogs.appendingPathComponent("launcher.log"))
+    try expect(!RockstarSupport.launcherInterfaceStarted(prefix: prefix, since: before), "A launcher still starting was taken as ready")
+    try Data("[x] [launcher] Social Club UI has started.\n".utf8).write(to: launcherLogs.appendingPathComponent("launcher.01.log"))
+    try expect(RockstarSupport.launcherInterfaceStarted(prefix: prefix, since: before)
+               && !RockstarSupport.launcherInterfaceStarted(prefix: prefix, since: Date(timeIntervalSinceNow: 60)),
+               "The launcher's started interface was not recognized, or an older log counted")
+    try RockstarSupport.markWarmedUp(prefix: prefix)
+    try expect(!RockstarSupport.needsWarmUp(prefix: prefix), "A warmed-up launcher would be started again")
+    let json: [String: Any] = ["game_parameters": [], "game_executable": "PlayGTAV.exe", "game_directory": game.path,
+                               "egl_parameters": ["-epicapp=\(RockstarSupport.gtaVEnhanced)"], "launch_command": [],
+                               "working_directory": game.path, "user_parameters": [], "environment": ["WINE_PROCESS_ENV_DIR": "/legendary"],
+                               "pre_launch_command": "", "pre_launch_wait": false]
+    let plan = try EpicLaunchPlan(parameters: LegendaryJSON.launchParameters(JSONSerialization.data(withJSONObject: json)))
+    let invocation = plan.invocation(runtime: runtime, prefix: prefix, parent: EpicParent.windowsPath,
+                                     extra: ["WINE_PROCESS_ENV_DIR": "/sippy/process-env"], inherited: [:])
+    try expect(invocation.arguments == [EpicParent.windowsPath, WindowsPath.zDrive(game.appendingPathComponent("PlayGTAV.exe")),
+                                        "-epicapp=\(RockstarSupport.gtaVEnhanced)"]
+               && invocation.environment["WINE_PROCESS_ENV_DIR"] == "/sippy/process-env",
+               "The game is not started through the stand-in with Sippy's environment: \(invocation.arguments)")
+
+    let env = try RockstarSupport.writeLauncherEnvironment(dxmt: found.dxmtForCEF!.directory, into: root.appendingPathComponent("process-env"))
+    let launcherEnv = try String(contentsOf: env.appendingPathComponent("SocialClubHelper.exe.env"), encoding: .utf8)
+    try expect(launcherEnv == "WINEDLLPATH=\(found.dxmtForCEF!.directory.path)/wine\n"
+               && fm.fileExists(atPath: env.appendingPathComponent("Launcher.exe.env").path), "Rockstar launcher environment is wrong: \(launcherEnv)")
+    try expect(!RockstarSupport.hasGTARegistry(prefix: prefix), "Missing GTA settings reported as present")
+    try Data("[Software\\\\Wine\\\\AppDefaults\\\\GTA5_Enhanced.exe\\\\DllOverrides] 1797121173\n\"d3d12\"=\"native,builtin\"\n".utf8)
+        .write(to: prefix.appendingPathComponent("user.reg"))
+    try expect(RockstarSupport.hasGTARegistry(prefix: prefix), "Existing GTA settings not recognized")
+    try expect(RockstarSupport.gtaRegistry.hasPrefix("Windows Registry Editor Version 5.00\r\n")
+               && RockstarSupport.gtaRegistry.contains("\"amd_ags_x64\"=\"\"\r\n") && RockstarSupport.gtaRegistry.contains("\"EOSOVH-Win64-Shipping\"=\"\""),
+               "The GTA registry file is malformed")
+    try expect(try RockstarSupport.writeGTACommandLine(gameDirectory: game)
+               && (try String(contentsOf: game.appendingPathComponent("commandline.txt"), encoding: .utf8)) == "-disableSpatialAudioClient\n",
+               "commandline.txt was not written")
+    try Data("-mine".utf8).write(to: game.appendingPathComponent("commandline.txt"))
+    try expect(try !RockstarSupport.writeGTACommandLine(gameDirectory: game), "An existing commandline.txt was replaced")
+    print("PASS: Epic games start under the stand-in; Rockstar titles get the DXMT launcher environment and GTA V settings")
+}

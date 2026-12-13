@@ -58,6 +58,8 @@ import UniformTypeIdentifiers
                 try store.save(bottles[index])
             }
         } catch { self.error = Self.message(for: error) }
+        // GameHub's Wine builds become choices in Wine settings when GameHub is installed.
+        _ = try? GameHubComponents.discover().writeAdapters(into: root.appendingPathComponent("runtime", isDirectory: true))
         epic.attach(to: self)
     }
     /// Merges one value into settings.json, keeping the others.
@@ -259,6 +261,7 @@ import UniformTypeIdentifiers
                 guard result.exitCode == 0 else {
                     throw NSError(domain: "Sippy", code: Int(result.exitCode), userInfo: [NSLocalizedDescriptionKey: String(localized: "Wine initialization did not finish (exit \(Int(result.exitCode))). Open the log for details.")])
                 }
+                installFonts(in: bottle, runtime: runtime)
                 bottle.state = .ready; try store.save(bottle); refresh()
                 record(String(localized: "\(bottle.name) is ready."))
                 if let installer { try await execute(bottle, file: installer) }
@@ -278,8 +281,17 @@ import UniformTypeIdentifiers
             if bottle.state == .ready, self.error == nil { then?(bottle) }
         }
     }
+    /// Copies the Wine build's own fonts into the bottle when it lacks them (see `BottleFonts`).
+    private func installFonts(in bottle: Bottle, runtime: WineRuntime) {
+        guard let fonts = runtime.fontsDirectory else { return }
+        do {
+            let copied = try BottleFonts.install(from: fonts, into: store.prefix(bottle.id))
+            if copied > 0 { record(String(localized: "Added \(copied) fonts to \(bottle.name).")) }
+        } catch { record(String(localized: "Couldn't add fonts to \(bottle.name): \(Self.message(for: error))")) }
+    }
     private func execute(_ bottle: Bottle, file: URL, arguments: [String] = []) async throws {
         let runtime = try WineRuntime(selection: URL(fileURLWithPath: bottle.runtimePath))
+        installFonts(in: bottle, runtime: runtime)
         let invocation = try runtime.launch(prefix: store.prefix(bottle.id), file: file, arguments: arguments)
         record(String(localized: "Running \(file.lastPathComponent) in \(bottle.name)…"))
         var saved = bottle; saved.lastExecutable = file.path; saved.lastArguments = arguments; try store.save(saved); refresh()
@@ -327,9 +339,18 @@ import UniformTypeIdentifiers
             do {
                 let runtime = try WineRuntime(selection: URL(fileURLWithPath: bottle.runtimePath))
                 let prefix = store.prefix(bottle.id)
+                installFonts(in: bottle, runtime: runtime)
+                // Games start as children of an Epic launcher stand-in, as they do under Epic's launcher.
+                let parent = Bundle.main.url(forResource: "EpicGamesLauncher", withExtension: "exe")
+                    .flatMap { try? EpicParent.install($0, into: prefix) }
+                var extra: [String: String] = [:]
+                let gameDirectory = plan.executable.deletingLastPathComponent()
+                if RockstarSupport.isRockstarTitle(gameDirectory: gameDirectory) {
+                    extra = try await prepareRockstar(bottle, runtime: runtime, appName: appName, gameDirectory: gameDirectory)
+                }
                 let log = store.logURL(for: bottle.id)
                 lastLog = log
-                let result = try await WineRunner.run(plan.invocation(runtime: runtime, prefix: prefix), logURL: log,
+                let result = try await WineRunner.run(plan.invocation(runtime: runtime, prefix: prefix, parent: parent, extra: extra), logURL: log,
                                                       lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
                 // Launchers often start the game and exit; stay "Running" until the bottle is idle.
                 await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
@@ -342,6 +363,77 @@ import UniformTypeIdentifiers
             } catch { self.error = Self.message(for: error); record(Self.message(for: error)) }
             runningOperation = false; activeBottle = nil; runningEpicApp = nil
         }
+    }
+
+    /// Gets a bottle ready for a Rockstar game. Rockstar's launcher and its sign-in browser need
+    /// GameHub's Wine and its DXMT build for Chromium; GTA V Enhanced also needs the settings from
+    /// the community fix. Returns environment for the launch.
+    private func prepareRockstar(_ bottle: Bottle, runtime: WineRuntime, appName: String, gameDirectory: URL) async throws -> [String: String] {
+        let prefix = store.prefix(bottle.id)
+        var extra = RockstarSupport.quietLogging
+        let gameHub = GameHubComponents.discover()
+        if !GameHubComponents.isAdapter(runtime.executable) {
+            record(String(localized: "Rockstar games need GameHub's Wine. If GameHub is installed, choose a “gamehub-…” Wine for \(bottle.name) in Bottles."))
+        }
+        for installer in RockstarSupport.missingInstallers(gameDirectory: gameDirectory, prefix: prefix) {
+            record(String(localized: "Installing \(installer.name) in \(bottle.name)…"))
+            let log = store.logURL(for: bottle.id)
+            lastLog = log
+            _ = try await WineRunner.run(try runtime.launch(prefix: prefix, file: installer.file, arguments: installer.arguments),
+                                         logURL: log, lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
+            await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
+        }
+        if let still = RockstarSupport.missingInstallers(gameDirectory: gameDirectory, prefix: prefix).first {
+            record(String(localized: "\(still.name) didn't install in \(bottle.name). Open the log for details."))
+        }
+        try RockstarSupport.markLauncherFirstRun(prefix: prefix)
+        if let dxmt = gameHub.dxmtForCEF {
+            let folder = try RockstarSupport.writeLauncherEnvironment(dxmt: dxmt.directory,
+                                                                     into: store.directory(bottle.id).appendingPathComponent("process-env", isDirectory: true))
+            extra["WINE_PROCESS_ENV_DIR"] = folder.path
+        }
+        if RockstarSupport.needsWarmUp(prefix: prefix) {
+            record(String(localized: "Starting the Rockstar Games Launcher once so it can update itself. This takes about a minute…"))
+            let invocation = try runtime.launch(prefix: prefix, file: RockstarSupport.launcherExecutable(prefix: prefix))
+                .adding(environment: extra)
+            let log = store.logURL(for: bottle.id), lock = store.directory(bottle.id).appendingPathComponent("operation.lock")
+            lastLog = log
+            let started = Date()
+            // The first Launcher.exe exits when it restarts itself to update, so the log is what's watched.
+            let run = Task { _ = try? await WineRunner.run(invocation, logURL: log, lockURL: lock) }
+            var ready = false
+            for _ in 0..<150 {
+                try await Task.sleep(for: .seconds(2))
+                if RockstarSupport.launcherInterfaceStarted(prefix: prefix, since: started) { ready = true; break }
+            }
+            await WineRunner.stopAll(runtime: runtime, prefix: prefix)
+            _ = await run.value
+            await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
+            if ready {
+                try RockstarSupport.markWarmedUp(prefix: prefix)
+                record(String(localized: "The Rockstar Games Launcher is up to date."))
+            } else {
+                record(String(localized: "The Rockstar Games Launcher didn't finish starting. Open the log for details."))
+            }
+        }
+        guard appName == RockstarSupport.gtaVEnhanced else { return extra }
+        if !RockstarSupport.hasGTARegistry(prefix: prefix) {
+            let reg = prefix.appendingPathComponent("drive_c/sippy-gta5.reg")
+            try Data(RockstarSupport.gtaRegistry.utf8).write(to: reg, options: .atomic)
+            defer { try? FileManager.default.removeItem(at: reg) }
+            let result = try await WineRunner.run(runtime.invocation(prefix: prefix, arguments: ["regedit.exe", "/S", "C:\\sippy-gta5.reg"]),
+                                                  logURL: store.logURL(for: bottle.id),
+                                                  lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
+            await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
+            if result.exitCode == 0 { record(String(localized: "Applied the GTA V settings to \(bottle.name).")) }
+        }
+        if (try? RockstarSupport.writeGTACommandLine(gameDirectory: gameDirectory)) == true {
+            record(String(localized: "Turned on stereo sound for GTA V (commandline.txt)."))
+        }
+        if !RockstarSupport.hasGTAGraphicsFix(gameDirectory: gameDirectory) {
+            record(String(localized: "GTA V needs a graphics fix that Sippy can't include. Install it from \(RockstarSupport.gtaFixURL.absoluteString), then play again."))
+        }
+        return extra
     }
 
     /// Wine builds a bottle can switch to: the default, the ones bottles use, their sibling adapters

@@ -17,6 +17,7 @@ Sippy 是一款免费、开源的 macOS 应用，借助 [Wine](https://www.wineh
 
 - **8 个商店/应用的安装向导：** Steam、Epic Games Store、Battle.net、EA app、GOG Galaxy、Rockstar Games Launcher、Ubisoft Connect、Quicken Classic。
 - **容器：** 每个商店或游戏使用独立的 Wine 前缀，并记住所用的 Wine 引擎和上次运行的程序。
+- **Epic 上的 Rockstar 游戏（0.3.0 新增）：** 借助 GameHub 已安装在你 Mac 上的 Wine 和图形组件，GTA V 增强版可以从 Sippy 的 Epic 游戏库经由 Rockstar 启动器启动。Sippy 会安装 Rockstar 启动器和 Social Club，让启动器完成一次自我更新，并应用所需设置。详见 [docs/ROCKSTAR.md](docs/ROCKSTAR.md)（英文）。
 - **Epic Games 游戏库：** Epic 的 Windows 启动器在 Wine 下无法安装游戏，因此 Sippy 可以通过免费开源的 Epic Games 客户端 [Legendary](https://github.com/legendary-gl/legendary) 与 Epic 通信：登录、安装或导入你的 Epic 游戏，并在容器中用 Wine 运行，支持显示下载进度、取消和断点续传。只有在你设置此功能时，Sippy 才会下载 Legendary（约 15 MB），并在运行前用源码中固定的 SHA-256 校验。
 - **按容器选择 Wine：** 可以在“容器”中为某个容器换用其他 Wine 版本，例如为 DirectX 12 游戏选择 D3DMetal 版本。
 - **运行任意安装程序：** 在新的或已有的容器里运行任意 Windows `.exe` 或 `.msi`。
@@ -46,7 +47,8 @@ bash tools/package_dmg.sh   # 打包 DMG
 
 - 测试有限：Steam、Battle.net、Ubisoft Connect 能显示登录界面；GOG Galaxy 和 Rockstar 目前无法正常启动。尚未测试登录和游戏。详见 [docs/APP_TESTS.md](docs/APP_TESTS.md)（英文）。
 - 使用内核级反作弊的在线游戏通常无法在 Wine 下运行，例如《GTA 在线模式》以及使用 BattlEye、Easy Anti-Cheat 的游戏。
-- 通过 Legendary 游玩 Epic 游戏是新功能：登录、安装、导入和启动均按 Legendary 的命令实现并有离线检查，但尚未用真实 Epic 账户做过完整的自动化测试。
+- 通过 Legendary 游玩 Epic 游戏是新功能：登录、安装、导入和启动均有离线检查。GTA V 增强版已在一台 Apple 芯片 Mac 上从新建容器手动测试到进入游戏。带反作弊的游戏（GTA 在线模式、BattlEye、Easy Anti-Cheat）无法运行。
+- Rockstar 游戏需要 GameHub 的 Wine：Sippy 不附带它，未安装 GameHub 时 Rockstar 启动器无法启动。GTA V 增强版还需要一个 Sippy 无法附带的社区图形修复。详见 [docs/ROCKSTAR.md](docs/ROCKSTAR.md)（英文）。
 
 ## 许可证
 

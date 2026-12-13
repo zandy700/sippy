@@ -6,6 +6,12 @@ public struct WineInvocation: Sendable {
     public let arguments: [String]
     public let environment: [String: String]
     public let workingDirectory: URL?
+
+    /// The same invocation with `extra` added to its environment (`extra` wins).
+    public func adding(environment extra: [String: String]) -> WineInvocation {
+        WineInvocation(executable: executable, arguments: arguments,
+                       environment: environment.merging(extra) { _, new in new }, workingDirectory: workingDirectory)
+    }
 }
 
 public struct WineRuntime: Sendable {
