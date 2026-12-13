@@ -37,10 +37,10 @@ For Rockstar titles (a game folder with `title.rgl`):
 4. It gives `Launcher.exe` and `SocialClubHelper.exe` the DXMT build for Chromium (through Wine's `WINE_PROCESS_ENV_DIR`, which GameHub's Wine supports); only the game gets GPTK. With GPTK the launcher stops at "failed to initialize".
 5. It logs Wine errors only. With warnings logged too, the launcher stalls after connecting to its service.
 
-For GTA V Enhanced it also applies the fix's registry settings (AMD AGS and the Epic overlay off, the game's `d3d12.dll` first) and writes `commandline.txt` with `-disableSpatialAudioClient` if the game folder has none, so dialogue isn't silent.
+For GTA V Enhanced it also applies the fix's registry settings (AMD AGS and the Epic overlay off, the game's `d3d12.dll` first) and writes `commandline.txt` with `-disableSpatialAudioClient` if the game folder has none, so dialogue isn't silent. On a MacBook with a notch, if the game picked the size below the notch (for example 1800×1125 on a 1800×1169 screen), Sippy sets it to the screen's full height before each launch; otherwise Wine puts the window below the notch and the bottom of the picture is off screen. The game writes its settings on its first start, so this applies from the second launch.
 
 ## Limits
 
 - Only tested with GameHub's Wine on Apple Silicon. Sippy's own Wine runtime can't run Rockstar's launcher.
 - GTA Online uses BattlEye anti-cheat; only story mode is expected to work.
-- On MacBooks with a notch, set the game to the screen's full size (for example 1800×1169) so the bottom isn't cut off.
+- On the very first launch the bottom of the picture can be cut off on a MacBook with a notch; quit and play again.

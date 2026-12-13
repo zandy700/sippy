@@ -298,3 +298,4 @@
 "Applied the GTA V settings to %@." = "Applied the GTA V settings to %@.";
 "Turned on stereo sound for GTA V (commandline.txt)." = "Turned on stereo sound for GTA V (commandline.txt).";
 "GTA V needs a graphics fix that Sippy can't include. Install it from %@, then play again." = "GTA V needs a graphics fix that Sippy can't include. Install it from %@, then play again.";
+"Set GTA V to fill the whole screen, including the area beside the notch." = "Set GTA V to fill the whole screen, including the area beside the notch.";

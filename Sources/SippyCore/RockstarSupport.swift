@@ -168,6 +168,30 @@ public enum RockstarSupport {
             && fm.fileExists(atPath: gameDirectory.appendingPathComponent("gptkfix/D3D12Core.dll").path)
     }
 
+    /// GTA V picks the display's size below the notch (for example 1800 × 1125 on a display that is
+    /// 1800 × 1169 with the notch). In exclusive fullscreen Wine then puts the window below the
+    /// notch, so the bottom of the picture is off screen. Using the display's full height fills the
+    /// whole screen. Only changes a settings file whose size is exactly the size below the notch;
+    /// returns how many it changed.
+    @discardableResult
+    public static func fitGTAToScreen(prefix: URL, width: Int, fullHeight: Int, belowNotchHeight: Int) throws -> Int {
+        guard fullHeight > belowNotchHeight else { return 0 }
+        let users = prefix.appendingPathComponent("drive_c/users")
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: users.path)) ?? []
+        var changed = 0
+        for name in names.sorted() {
+            let file = users.appendingPathComponent(name).appendingPathComponent("Documents/Rockstar Games/GTAV Enhanced/settings.xml")
+            guard let text = try? String(contentsOf: file, encoding: .utf8),
+                  text.contains("<ScreenWidth value=\"\(width)\" />") else { continue }
+            let old = "<ScreenHeight value=\"\(belowNotchHeight)\" />"
+            guard text.contains(old) else { continue }
+            let fixed = text.replacingOccurrences(of: old, with: "<ScreenHeight value=\"\(fullHeight)\" />")
+            try Data(fixed.utf8).write(to: file, options: .atomic)
+            changed += 1
+        }
+        return changed
+    }
+
     /// Without `-disableSpatialAudioClient` GTA V Enhanced mixes for surround and dialogue is silent
     /// on stereo output. The Rockstar launcher passes `commandline.txt` to the game. Leaves an
     /// existing file alone; returns whether it wrote one.
