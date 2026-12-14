@@ -88,7 +88,7 @@ private struct SteamGameRow: View {
             .accessibilityLabel(Text("More actions for \(game.name)"))
             Button("Play") { model.playSteam(game, in: bottle) }
                 .buttonStyle(.borderedProminent)
-                .disabled(!model.canQuitSteam(in: bottle))  // the same rule: free, or Steam running in this bottle
+
                 .help(Text("Play \(game.name)"))
                 .accessibilityLabel(Text("Play \(game.name)"))
         }

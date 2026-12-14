@@ -318,3 +318,11 @@
 "This game’s bottle or install is gone. Add the shortcut again from Steam Games." = "This game’s bottle or install is gone. Add the shortcut again from Steam Games.";
 "This Epic game isn’t installed anymore. Add the shortcut again from Epic Games." = "This Epic game isn’t installed anymore. Add the shortcut again from Epic Games.";
 "This game’s name can’t be used as an app name." = "This game’s name can’t be used as an app name.";
+"%@ is running" = "%@ is running";
+"Another program" = "Another program";
+"Quit Steam and Play %@" = "Quit Steam and Play %@";
+"Stop It and Play %@" = "Stop It and Play %@";
+"Sippy runs one program at a time. It closes Steam the normal way, then starts %@." = "Sippy runs one program at a time. It closes Steam the normal way, then starts %@.";
+"Sippy runs one program at a time. Every Windows program in “%@” closes right away, and unsaved work in them is lost. Save first." = "Sippy runs one program at a time. Every Windows program in “%@” closes right away, and unsaved work in them is lost. Save first.";
+"Starting %@ when the program that’s running has closed…" = "Starting %@ when the program that’s running has closed…";
+"The program that’s running didn’t close. Close it, then start %@ again." = "The program that’s running didn’t close. Close it, then start %@ again.";
