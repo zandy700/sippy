@@ -289,7 +289,7 @@ import UniformTypeIdentifiers
             if copied > 0 { record(String(localized: "Added \(copied) fonts to \(bottle.name).")) }
         } catch { record(String(localized: "Couldn't add fonts to \(bottle.name): \(Self.message(for: error))")) }
     }
-    private func execute(_ bottle: Bottle, file: URL, arguments: [String] = []) async throws {
+    private func execute(_ bottle: Bottle, file: URL, arguments: [String] = [], remember: Bool = true) async throws {
         let runtime = try WineRuntime(selection: URL(fileURLWithPath: bottle.runtimePath))
         installFonts(in: bottle, runtime: runtime)
         if GameHubComponents.isAdapter(runtime.executable), (try? ProtonUserProfile.link(prefix: store.prefix(bottle.id))) == true {
@@ -302,7 +302,7 @@ import UniformTypeIdentifiers
             invocation = invocation.adding(environment: ["WINE_PROCESS_ENV_DIR": environmentFolder.path])
         }
         record(String(localized: "Running \(file.lastPathComponent) in \(bottle.name)…"))
-        var saved = bottle; saved.lastExecutable = file.path; saved.lastArguments = arguments; try store.save(saved); refresh()
+        if remember { var saved = bottle; saved.lastExecutable = file.path; saved.lastArguments = arguments; try store.save(saved); refresh() }
         let executionLog = store.logURL(for: bottle.id)
         lastLog = executionLog
         let result = try await WineRunner.run(invocation, logURL: executionLog, lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
@@ -314,11 +314,11 @@ import UniformTypeIdentifiers
             record(String(localized: "\(file.lastPathComponent) finished. Check the Windows app for its result."))
         }
     }
-    func run(_ bottle: Bottle, file: URL, arguments: [String] = []) {
+    func run(_ bottle: Bottle, file: URL, arguments: [String] = [], remember: Bool = true) {
         guard !busy, bottle.state == .ready else { return }
         runningOperation = true; activeBottle = bottle
         Task {
-            do { try await execute(bottle, file: file, arguments: arguments) }
+            do { try await execute(bottle, file: file, arguments: arguments, remember: remember) }
             catch { self.error = Self.message(for: error); record(Self.message(for: error)) }
             runningOperation = false; activeBottle = nil
         }
@@ -483,6 +483,146 @@ import UniformTypeIdentifiers
         if result.exitCode == 0 { record(String(localized: "Set up Forza Horizon 6 in \(bottle.name).")) }
     }
 
+    // MARK: Steam games and game shortcuts
+
+    struct SteamBottleGames: Identifiable {
+        let bottle: Bottle
+        let games: [SteamGame]
+        var id: UUID { bottle.id }
+    }
+    /// The games installed in each ready bottle's Windows Steam, read from Steam's own files.
+    @Published private(set) var steamLibraries: [SteamBottleGames] = []
+    func reloadSteamGames() {
+        steamLibraries = bottles.filter { $0.state == .ready }.compactMap { bottle in
+            let games = SteamLibrary.installedGames(prefix: store.prefix(bottle.id))
+            return games.isEmpty ? nil : SteamBottleGames(bottle: bottle, games: games)
+        }
+    }
+
+    /// Starts a Steam game: Windows Steam with -applaunch, or, when Steam already runs in the bottle,
+    /// a second steam.exe that hands the request to it and exits. Not saved as the bottle's last program.
+    func playSteam(_ game: SteamGame, in bottle: Bottle) {
+        guard bottle.state == .ready, let steam = SteamLibrary.steamDirectory(prefix: store.prefix(bottle.id))?.appendingPathComponent("steam.exe") else {
+            error = String(localized: "Sippy couldn’t find Steam in \(bottle.name).")
+            return
+        }
+        let base = CatalogApp.popular.first { $0.id == "steam" }?.arguments(adding: []) ?? []
+        record(String(localized: "Starting \(game.name) in \(bottle.name)…"))
+        if !busy {
+            run(bottle, file: steam, arguments: base + ["-applaunch", game.appID], remember: false)
+        } else if runningOperation, activeBottle?.id == bottle.id, !quittingSteam {
+            Task {
+                do { try await handOff(bottle, file: steam, arguments: base + ["-applaunch", game.appID]) }
+                catch { self.error = Self.message(for: error); record(Self.message(for: error)) }
+            }
+        } else {
+            error = String(localized: "Wait for the program that’s running in \(activeBottle?.name ?? "another bottle") to finish, then try again.")
+        }
+    }
+
+    /// Runs a program in a bottle where something already runs, outside the bottle's operation lock:
+    /// a second steam.exe passes its arguments to the running Steam and exits.
+    private func handOff(_ bottle: Bottle, file: URL, arguments: [String]) async throws {
+        let runtime = try WineRuntime(selection: URL(fileURLWithPath: bottle.runtimePath))
+        let prefix = store.prefix(bottle.id)
+        if ForzaSupport.gameDirectory(prefix: prefix) != nil, let gptk = ForzaSupport.gptkWineDirectory(runtime: runtime.executable),
+           let proxy = Bundle.main.url(forResource: "d3d12-fh6", withExtension: "dll"),
+           let hooks = Bundle.main.url(forResource: "sippy-wine-hooks", withExtension: "dylib") {
+            _ = try? ForzaSupport.prepare(prefix: prefix, bottleDirectory: store.directory(bottle.id), gptkWine: gptk,
+                                      resources: .init(proxy: proxy, hooks: hooks))
+        }
+        var invocation = try runtime.launch(prefix: prefix, file: file, arguments: arguments)
+        let environmentFolder = store.directory(bottle.id).appendingPathComponent("process-env", isDirectory: true)
+        if GameHubComponents.isAdapter(runtime.executable), FileManager.default.fileExists(atPath: environmentFolder.path) {
+            invocation = invocation.adding(environment: ["WINE_PROCESS_ENV_DIR": environmentFolder.path])
+        }
+        let task = Process()
+        task.executableURL = invocation.executable
+        task.arguments = invocation.arguments
+        task.environment = invocation.environment
+        task.currentDirectoryURL = invocation.workingDirectory
+        task.standardInput = FileHandle.nullDevice; task.standardOutput = FileHandle.nullDevice; task.standardError = FileHandle.nullDevice
+        try task.run()
+    }
+
+    /// The icon for a game's shortcut: its program's icon, else Steam's box art.
+    func steamGameImage(_ game: SteamGame, in bottle: Bottle) -> NSImage? {
+        if let exe = SteamLibrary.mainExecutable(of: game), let ico = WindowsIcon.icoData(fromExecutable: exe), let image = NSImage(data: ico) {
+            return image
+        }
+        return SteamLibrary.capsuleImage(prefix: store.prefix(bottle.id), appID: game.appID).flatMap(NSImage.init(contentsOf:))
+    }
+
+    static var applicationsFolder: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
+    }
+    func hasShortcut(name: String, target: GameShortcut.Target) -> Bool {
+        GameShortcut.existing(for: target, name: name, in: Self.applicationsFolder) != nil
+    }
+
+    /// Puts `<name>.app` in ~/Applications; opening it starts the game through Sippy.
+    func addShortcut(name: String, target: GameShortcut.Target, image: NSImage?) {
+        let work = FileManager.default.temporaryDirectory.appendingPathComponent("sippy-shortcut-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: work) }
+        var icon: URL?
+        if let image, let png = Self.squarePNG(image, side: 512) {
+            try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+            let source = work.appendingPathComponent("source.png")
+            if (try? png.write(to: source)) != nil { icon = GameShortcut.makeIcon(from: source, into: work.appendingPathComponent("icon", isDirectory: true)) }
+        }
+        do {
+            let app = try GameShortcut.create(name: name, target: target, icon: icon, in: Self.applicationsFolder)
+            record(String(localized: "Added \(name) to Applications. Search for it in Spotlight or Launchpad to start it."))
+            NSWorkspace.shared.activateFileViewerSelecting([app])
+            objectWillChange.send()
+        } catch { self.error = Self.message(for: error) }
+    }
+
+    /// The image drawn into a transparent square, aspect kept, as PNG.
+    static func squarePNG(_ image: NSImage, side: Int) -> Data? {
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4,
+                                         hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+        // Prefer the largest representation an .ico has.
+        let best = image.representations.max { $0.pixelsWide * $0.pixelsHigh < $1.pixelsWide * $1.pixelsHigh }
+        let size = best.map { NSSize(width: max($0.pixelsWide, 1), height: max($0.pixelsHigh, 1)) } ?? image.size
+        guard size.width > 0, size.height > 0 else { return nil }
+        let scale = CGFloat(side) / max(size.width, size.height)
+        let drawn = NSSize(width: size.width * scale, height: size.height * scale)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSGraphicsContext.current?.imageInterpolation = .high
+        let rect = NSRect(x: (CGFloat(side) - drawn.width) / 2, y: (CGFloat(side) - drawn.height) / 2, width: drawn.width, height: drawn.height)
+        if let best { best.draw(in: rect) } else { image.draw(in: rect) }
+        NSGraphicsContext.restoreGraphicsState()
+        return rep.representation(using: .png, properties: [:])
+    }
+
+    /// A `sippy://play` link from a game's shortcut.
+    func open(link url: URL) {
+        guard let target = GameShortcut.target(from: url) else { return }
+        switch target {
+        case let .steam(bottleID, appID):
+            refresh()
+            guard let bottle = bottles.first(where: { $0.id == bottleID }),
+                  let game = SteamLibrary.installedGames(prefix: store.prefix(bottle.id)).first(where: { $0.appID == appID }) else {
+                error = String(localized: "This game’s bottle or install is gone. Add the shortcut again from Steam Games.")
+                return
+            }
+            selectedSection = .steam
+            playSteam(game, in: bottle)
+        case let .epic(appName):
+            selectedSection = .epic
+            Task {
+                if !epic.installed.contains(where: { $0.appName == appName }) { await epic.refresh() }
+                guard let game = epic.installed.first(where: { $0.appName == appName }) else {
+                    error = String(localized: "This Epic game isn’t installed anymore. Add the shortcut again from Epic Games.")
+                    return
+                }
+                epic.play(game)
+            }
+        }
+    }
+
     /// Wine builds a bottle can switch to: the default, the ones bottles use, their sibling adapters
     /// (such as D3DMetal or DXMT variants) and runtimes in Sippy's data folder.
     var knownRuntimes: [URL] {
@@ -540,7 +680,7 @@ import UniformTypeIdentifiers
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case stores, epic, bottles, activity, runtime
+    case stores, epic, steam, bottles, activity, runtime
     var id: Self { self }
 }
 

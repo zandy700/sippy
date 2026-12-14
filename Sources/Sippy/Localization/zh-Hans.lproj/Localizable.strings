@@ -304,3 +304,17 @@
 "This copy of Sippy is missing its Forza Horizon 6 files." = "此 Sippy 副本缺少《极限竞速：地平线 6》所需的文件。";
 "Couldn't set up Forza Horizon 6 in %@: %@" = "无法在 %1$@ 中设置《极限竞速：地平线 6》：%2$@";
 "Set up Forza Horizon 6 in %@." = "已在 %@ 中设置《极限竞速：地平线 6》。";
+"Steam Games" = "Steam 游戏";
+"Games installed in your bottles’ Windows Steam. Play starts Steam and the game; install and update games in Steam." = "容器内 Windows 版 Steam 中已安装的游戏。点“开始游戏”会启动 Steam 和该游戏；请在 Steam 中安装和更新游戏。";
+"No Steam games are installed yet. Install Steam from Home, then install games in it." = "尚未安装任何 Steam 游戏。请先在主页安装 Steam，再在其中安装游戏。";
+"Games with anti-cheat, such as those using BattlEye or Easy Anti-Cheat, usually don’t run under Wine." = "使用反作弊的游戏（如 BattlEye 或 Easy Anti-Cheat）通常无法在 Wine 下运行。";
+"Look for installed Steam games again" = "重新查找已安装的 Steam 游戏";
+"Steam has an update for it" = "Steam 有可用更新";
+"Update Shortcut in Applications" = "更新“应用程序”中的快捷方式";
+"Add to Applications" = "添加到“应用程序”";
+"Sippy couldn’t find Steam in %@." = "Sippy 在 %@ 中找不到 Steam。";
+"Wait for the program that’s running in %@ to finish, then try again." = "请等待 %@ 中正在运行的程序结束后再试。";
+"Added %@ to Applications. Search for it in Spotlight or Launchpad to start it." = "已将 %@ 添加到“应用程序”。在聚焦搜索或启动台中搜索它即可启动。";
+"This game’s bottle or install is gone. Add the shortcut again from Steam Games." = "此游戏的容器或安装已不存在。请在“Steam 游戏”中重新添加快捷方式。";
+"This Epic game isn’t installed anymore. Add the shortcut again from Epic Games." = "此 Epic 游戏已不再安装。请在“Epic Games”中重新添加快捷方式。";
+"This game’s name can’t be used as an app name." = "此游戏名称不能用作应用名称。";

@@ -17,6 +17,7 @@ Sippy 是一款免费、开源的 macOS 应用，借助 [Wine](https://www.wineh
 
 - **8 个商店/应用的安装向导：** Steam、Epic Games Store、Battle.net、EA app、GOG Galaxy、Rockstar Games Launcher、Ubisoft Connect、Quicken Classic。
 - **容器：** 每个商店或游戏使用独立的 Wine 前缀，并记住所用的 Wine 引擎和上次运行的程序。
+- **游戏快捷方式和“Steam 游戏”页面（0.5.0 新增）：** “Steam 游戏”会列出容器内 Windows 版 Steam 已安装的游戏，并可直接开始游戏。任何 Steam 或 Epic 游戏都可以在“应用程序”文件夹中拥有自己的应用（**… → 添加到“应用程序”**），带游戏图标，可在聚焦搜索和启动台中找到，打开后经由 Sippy 启动游戏。
 - **Steam 上的《极限竞速：地平线 6》（0.4.0 新增）：** 在使用 GameHub Wine 的 Steam 容器中，Sippy 会用 [MacGameFix](https://github.com/MathiasKowoll/MacGameFix) 的修复处理游戏的图形和防拷贝保护问题。已在一台 Mac 上测试到进入开放世界。详见 [docs/FORZA.md](docs/FORZA.md)（英文）。
 - **Epic 上的 Rockstar 游戏（0.3.0 新增）：** 借助 GameHub 已安装在你 Mac 上的 Wine 和图形组件，GTA V 增强版可以从 Sippy 的 Epic 游戏库经由 Rockstar 启动器启动。Sippy 会安装 Rockstar 启动器和 Social Club，让启动器完成一次自我更新，并应用所需设置。详见 [docs/ROCKSTAR.md](docs/ROCKSTAR.md)（英文）。
 - **Epic Games 游戏库：** Epic 的 Windows 启动器在 Wine 下无法安装游戏，因此 Sippy 可以通过免费开源的 Epic Games 客户端 [Legendary](https://github.com/legendary-gl/legendary) 与 Epic 通信：登录、安装或导入你的 Epic 游戏，并在容器中用 Wine 运行，支持显示下载进度、取消和断点续传。只有在你设置此功能时，Sippy 才会下载 Legendary（约 15 MB），并在运行前用源码中固定的 SHA-256 校验。

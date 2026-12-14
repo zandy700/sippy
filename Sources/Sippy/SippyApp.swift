@@ -11,6 +11,7 @@ import SwiftUI
                 .environmentObject(model)
                 .environmentObject(model.epic)
                 .frame(minWidth: 820, minHeight: 520)
+                .onOpenURL { model.open(link: $0) }
         }
         .defaultSize(width: 1040, height: 700)
         .commands { SippyCommands(model: model) }
@@ -58,6 +59,7 @@ extension SidebarItem {
         switch self {
         case .stores: return "Home"
         case .epic: return "Epic Games"
+        case .steam: return "Steam Games"
         case .bottles: return "Bottles"
         case .activity: return "Activity Log"
         case .runtime: return "Wine Settings"
@@ -67,6 +69,7 @@ extension SidebarItem {
         switch self {
         case .stores: return "house"
         case .epic: return "gamecontroller"
+        case .steam: return "gamecontroller.fill"
         case .bottles: return "shippingbox"
         case .activity: return "list.bullet.rectangle"
         case .runtime: return "wineglass"

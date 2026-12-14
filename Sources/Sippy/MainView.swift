@@ -16,6 +16,8 @@ struct MainView: View {
                     .tag(SidebarItem.stores)
                 Label(SidebarItem.epic.title, systemImage: SidebarItem.epic.symbol)
                     .tag(SidebarItem.epic)
+                Label(SidebarItem.steam.title, systemImage: SidebarItem.steam.symbol)
+                    .tag(SidebarItem.steam)
                 // Everyday use happens on Home. The rest is for troubleshooting and power users.
                 Section {
                     ForEach([SidebarItem.bottles, .activity, .runtime]) { item in
@@ -37,6 +39,7 @@ struct MainView: View {
                 switch model.selectedSection {
                 case .stores: HomeView()
                 case .epic: EpicLibraryView()
+                case .steam: SteamGamesView()
                 case .bottles: BottlesView()
                 case .activity: ActivityView()
                 case .runtime: RuntimeView()
