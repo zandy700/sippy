@@ -5,79 +5,124 @@
 <h1 align="center">Sippy</h1>
 
 <p align="center">
-  Run Windows game stores on your Mac.<br>
-  <a href="https://sippy.pages.dev"><b>Download</b></a> · <a href="docs/TUTORIAL.md">Tutorial</a> · <a href="README.zh-CN.md">简体中文</a>
+  Windows game stores and games on your Mac, set up for you.<br>
+  <a href="https://sippy.pages.dev"><b>Download</b></a> ·
+  <a href="https://github.com/zandy700/sippy/releases">Releases</a> ·
+  <a href="docs/TUTORIAL.md">Tutorial</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-Sippy is a free, open-source macOS app for installing and opening Windows game stores and apps with [Wine](https://www.winehq.org). It keeps each store in its own *bottle*, a separate Windows environment, and walks you through getting the official installer, running it, and opening the store afterwards. It's a native SwiftUI app with no third-party dependencies, released under the MIT License.
+<p align="center">
+  <img src="docs/tutorial-images/en/home.png" width="760" alt="Sippy's Home page: installed stores such as Steam, Epic Games Store and Ubisoft Connect with Open buttons, and more stores to add below">
+</p>
 
-> **Early preview.** Sippy is at version 0.1. Some stores open and reach their sign-in screen; others don't start yet. Game compatibility depends on Wine and varies a lot by title. See [Limitations](#limitations).
+Sippy is a free, open-source Mac app that runs Windows game stores and games with [Wine](https://www.winehq.org). Pick a store, and Sippy gets the publisher's official installer, runs it in its own *bottle* (a separate Windows environment) and gives you an Open button. Your Epic and Steam games get Play buttons and, if you like, their own icons in Applications. Sippy is a native SwiftUI app with no third-party libraries, released under the MIT License.
+
+> [!NOTE]
+> **Early preview (0.5).** Sippy has been tested by hand on one Apple Silicon Mac. Some stores and games work well, others don't start yet, and anything with kernel-level anti-cheat won't run. See [What works today](#what-works-today) before you rely on it.
+
+## What works today
+
+Tested on an Apple M5 MacBook Pro with macOS 27, December 2026.
+
+| | Status | Notes |
+|---|---|---|
+| **Steam** | ✅ Sign-in and games | [Forza Horizon 6](docs/FORZA.md) plays to the open world. |
+| **Epic Games** (through [Legendary](https://github.com/legendary-gl/legendary)) | ✅ Sign-in, install and games | [GTA V Enhanced](docs/ROCKSTAR.md) starts through Rockstar's launcher and plays. |
+| **Battle.net** | 🟡 Sign-in screen | Games not tested. |
+| **Ubisoft Connect** | 🟡 Sign-in screen | Games not tested. |
+| **EA app** | 🟡 Runs | Sign-in not confirmed; needed a manual fix in testing. |
+| **Quicken Classic** | 🟡 Runs | Needs Microsoft .NET in its bottle; activation not confirmed. |
+| **Rockstar Games Launcher** (on its own) | ❌ Error 17 | Works when GTA V starts it on GameHub's Wine. |
+| **GOG Galaxy** | ❌ No usable window | |
+
+Forza Horizon 6 and GTA V Enhanced need Wine and graphics parts that the GameHub app installs on your Mac; Sippy uses them in place and doesn't ship them. GTA V Enhanced also needs a community graphics fix that Sippy can't include. Per-store detail: [docs/APP_TESTS.md](docs/APP_TESTS.md).
 
 ## Features
 
-- **Store setup for 8 apps:** Steam, Epic Games Store, Battle.net, EA app, GOG Galaxy, Rockstar Games Launcher, Ubisoft Connect and Quicken Classic. Sippy downloads the publisher's installer where there's a direct link, or lets you pick the file. Per-store status is in [docs/APPLICATIONS.md](docs/APPLICATIONS.md).
-- **Game shortcuts and a Steam Games page (new in 0.5.0):** Steam Games lists the games installed in your bottles' Windows Steam, with Play. Any Steam or Epic game can get its own app in your Applications folder (**… → Add to Applications**), with the game's icon, so Spotlight and Launchpad find it. Opening it starts the game through Sippy.
-- **Forza Horizon 6 from Steam (new in 0.4.0):** in a Steam bottle on GameHub's Wine, Sippy sets up the game with fixes from [MacGameFix](https://github.com/MathiasKowoll/MacGameFix) for its graphics and copy protection. Tested to the open world on one Mac. See [docs/FORZA.md](docs/FORZA.md).
-- **Rockstar games from Epic (new in 0.3.0):** GTA V Enhanced starts from Sippy's Epic library through Rockstar's launcher, using the Wine and graphics parts GameHub installed on your Mac. Sippy installs Rockstar's launcher and Social Club, updates the launcher once, and applies the settings it needs. See [docs/ROCKSTAR.md](docs/ROCKSTAR.md).
-- **Epic Games Library:** Epic's Windows launcher can't install games under Wine, so Sippy can talk to Epic through [Legendary](https://github.com/legendary-gl/legendary), a free and open-source Epic Games client. Sign in, install or import your Epic games, and play them with Wine in a bottle, with download progress, cancel and resume. Sippy downloads Legendary (about 15 MB) only when you set this up, and checks it against a SHA-256 pinned in the source before running it.
-- **Bottles:** each store or game gets its own Wine prefix, and each bottle remembers its Wine engine and the last app you ran (with its arguments). You can switch a bottle to another Wine build under **Bottles**, for example a D3DMetal build for DirectX 12 games.
-- **Run any installer:** run any Windows `.exe` or `.msi` in a new or existing bottle, and open installed programs later.
-- **In-app Wine download:** Sippy doesn't bundle Wine. With one click it can fetch the Sikarugir Wine engine from GitHub and check it against a SHA-256 pinned in the source before extracting. You can also pick your own Wine build. See [docs/RUNTIME.md](docs/RUNTIME.md).
-- **Logs** for every install and launch, a stop button limited to the current bottle, and a Notepad test for checking a Wine engine.
-- **English and 简体中文** interface, plus a built-in tutorial (**Help → Sippy Tutorial**).
+**Stores and programs**
 
-## Requirements
+- **Eight stores in a click:** Steam, Epic Games Store, Battle.net, EA app, GOG Galaxy, Rockstar Games Launcher, Ubisoft Connect and Quicken Classic. Sippy downloads the publisher's installer where there's a direct link, or lets you pick the file.
+- **Any Windows program:** run any `.exe` or `.msi` in a new or existing bottle and open it again later from Home.
+- **Bottles:** each store gets its own Windows environment, its own Wine build and a log of everything it ran. Switch a bottle to another Wine build, for example one with Apple's D3DMetal for DirectX 12 games.
 
-- macOS 13 Ventura or later
-- On Apple Silicon: [Rosetta 2](https://support.apple.com/en-us/102527) (Wine runs as x86-64). macOS offers to install it, or run `softwareupdate --install-rosetta`.
-- Disk space for Wine (about 1 GB) plus whatever the stores and games need
+**Your games**
 
-## Install
+- **Epic Games library:** Epic's own launcher can't install games under Wine, so Sippy talks to Epic through Legendary, a free and open-source Epic client. Sign in, then install or import your games and play them, with download progress, cancel and resume.
+- **Steam Games:** the games installed in your bottles' Windows Steam, from every Steam library folder, each with Play.
+- **Game shortcuts:** **… → Add to Applications** gives any Steam or Epic game its own app with the game's icon. Find it with Spotlight or Launchpad; opening it starts the game through Sippy.
+
+**Games that need extra setup**
+
+- **[GTA V Enhanced](docs/ROCKSTAR.md)** (Epic): Sippy installs Rockstar's launcher and Social Club, lets the launcher update itself once, gives its browser the graphics layer it needs and applies the community fix's settings.
+- **[Forza Horizon 6](docs/FORZA.md)** (Steam): Sippy puts fixes from [MacGameFix](https://github.com/MathiasKowoll/MacGameFix) in place for the game's graphics and copy protection, including the one for the short freeze every few frames.
+
+**And**
+
+- **Wine in one click:** Sippy downloads the [Sikarugir](https://github.com/Sikarugir-App) Wine engine and checks it against a SHA-256 pinned in the source, or uses a Wine build you already have. See [docs/RUNTIME.md](docs/RUNTIME.md).
+- **English and 简体中文**, and a built-in tutorial (**Help → Sippy Tutorial**).
+
+## Get started
 
 1. Download the DMG from **[sippy.pages.dev](https://sippy.pages.dev)** and drag Sippy to Applications.
-2. Sippy isn't signed with an Apple Developer ID or notarized yet, so the first launch is blocked. Open Sippy once, then go to **System Settings → Privacy & Security** and click **Open Anyway** next to the Sippy message. (On macOS 14 and earlier, you can also Control-click the app and choose **Open**.)
-3. In **Runtime**, download Wine or choose one you already have, then set up a store from **Games & apps**.
+2. Open Sippy. It isn't notarized yet, so macOS blocks the first launch: open **System Settings → Privacy & Security** and click **Open Anyway** next to the Sippy message.
+3. On **Home**, click **Download Wine**.
+4. Under **Available to Add**, click **Add…** on a store and follow its installer. For Epic games, use **Epic Games** in the sidebar instead.
 
-## Build from source
+The [tutorial](docs/TUTORIAL.md) walks through each step with screenshots.
 
-Requires Swift 5.9+ (Xcode or the Command Line Tools). XCTest isn't needed.
+### Requirements
 
-```sh
-bash tools/build_app.sh     # builds .local/build/Sippy.app (development build, data in .local/data)
-bash tools/test.sh          # runs the core checks in Tests/CoreChecks
-bash tools/package_dmg.sh   # builds a portable release app and packages a DMG
-bash tools/make_icon.sh     # redraws assets/Sippy-1024.png and Sippy.icns from tools/make_icon.swift
-```
-
-`SIPPY_PORTABLE_BUILD=1 bash tools/build_app.sh` builds an app that keeps its data in `~/Library/Application Support/Sippy` instead of the repository. Optional developer helpers for staging Wine locally are described in [docs/RUNTIME.md](docs/RUNTIME.md).
-
-## Project layout
-
-```
-Sources/SippyCore/   Bottles, the store catalog, Wine launching, runtime download
-Sources/Sippy/       SwiftUI app
-Tests/CoreChecks/    Test executable run by tools/test.sh
-tools/               Build, test, packaging, icon and Wine-staging scripts
-assets/              App icon
-docs/                Tutorial, store status, runtime notes, test results
-site/                Website (sippy.pages.dev)
-```
+- macOS 13 Ventura or later
+- On Apple Silicon, [Rosetta 2](https://support.apple.com/en-us/102527): Wine runs as Intel code. macOS offers to install it.
+- About 1 GB for Wine, plus whatever your stores and games need
+- For GTA V Enhanced and Forza Horizon 6: GameHub installed, with its Wine Proton 11.0 and `gptk-4.0-2` downloaded. GTA V Enhanced also needs [the community fix](https://github.com/vnahornyi/GameHub-MacOS-Game-Fixes/tree/main/GTA-V-Enhanced-Epic) in its game folder.
 
 ## Limitations
 
-- **Early and lightly tested.** Steam, Battle.net and Ubisoft Connect reach a readable sign-in screen. Epic and EA install and run but sign-in isn't confirmed yet. GOG Galaxy shows no usable window, and Rockstar fails with error 17. No sign-in or game has been tested through Sippy yet. Details: [docs/APP_TESTS.md](docs/APP_TESTS.md).
-- **Compatibility varies by game.** Sippy is a front end for Wine; if a game doesn't work in Wine on macOS, it won't work in Sippy.
-- **Anti-cheat:** many online games use kernel-level anti-cheat that doesn't run under Wine. Expect those to fail.
-- **Epic Games through Legendary is new.** Sign-in, install, import and launch are covered by offline checks. GTA V Enhanced was tested by hand from a new bottle to the game on one Apple Silicon Mac. Games with anti-cheat (GTA Online, BattlEye, Easy Anti-Cheat) won't run.
-- **Forza Horizon 6 needs GameHub's Wine** and was tested on one Mac with one game build; it may ask for Xbox sign-in at each start, and online play is untested. See [docs/FORZA.md](docs/FORZA.md).
-- **Rockstar games need GameHub's Wine.** Sippy doesn't ship it; without GameHub installed, Rockstar's launcher won't start. GTA V Enhanced also needs a community graphics fix Sippy can't include. See [docs/ROCKSTAR.md](docs/ROCKSTAR.md).
-- **One operation at a time** in the UI. Graphics backends are chosen by picking a bottle's Wine build, not with a separate switch.
-- Some store fixes (EA, Epic, Quicken) were done by hand in testing and aren't automated yet.
+- **Lightly tested.** One Mac, a handful of games. A game update can break a game-specific setup.
+- **Compatibility depends on Wine.** If a game doesn't run in Wine on macOS, it won't run in Sippy.
+- **No kernel-level anti-cheat.** GTA Online and games using BattlEye or Easy Anti-Cheat don't run.
+- **One thing at a time.** Sippy runs one install or program at a time; a Steam game can still start while Steam is open in its bottle.
+- **Manual steps remain** for some stores in testing (EA app, Epic's own launcher, Quicken). They're listed in [docs/APP_TESTS.md](docs/APP_TESTS.md).
 
-Compatibility reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Compatibility reports are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
+## Build from source
 
-Sippy's source code is under the [MIT License](LICENSE). Wine and the other components Sippy can download keep their own licenses (Wine is LGPL-2.1-or-later). Legendary is GPL-3.0: Sippy doesn't bundle or link it, but downloads the official release on request and runs it as a separate program. The two Forza Horizon 6 files in the app are built from MacGameFix and are GPL-3.0-or-later; their source is in [tools/forza](tools/forza). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Requires Swift 5.9 or later (Xcode or the Command Line Tools).
 
-Sippy is an independent project. It isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, CodeWeavers, or the Wine project. Product names are trademarks of their owners and are used only to identify the software Sippy can install.
+```sh
+bash tools/build_app.sh     # .local/build/Sippy.app, a development build that keeps its data in .local/data
+bash tools/test.sh          # the core checks in Tests/CoreChecks
+bash tools/package_dmg.sh   # a portable release app in a DMG
+```
+
+`SIPPY_PORTABLE_BUILD=1 bash tools/build_app.sh` builds an app that keeps its data in `~/Library/Application Support/Sippy`. The bundled Windows helper and the Forza files are prebuilt in `assets/`; `tools/epic-parent/build.sh` and `tools/forza/build.sh` rebuild them (they need mingw-w64).
+
+<details>
+<summary>Project layout</summary>
+
+```
+Sources/SippyCore/   Bottles, store catalog, Wine launching, Epic, Steam, game setups, shortcuts
+Sources/Sippy/       SwiftUI app
+Tests/CoreChecks/    Test executable run by tools/test.sh
+tools/               Build, test and packaging scripts; tools/forza holds the GPL Forza sources
+assets/              App icon and prebuilt helper files
+docs/                Tutorial, store and game guides, test results
+site/                Website (sippy.pages.dev)
+```
+
+</details>
+
+## Credits and license
+
+Sippy's own code is under the [MIT License](LICENSE).
+
+- [Wine](https://www.winehq.org) (LGPL-2.1-or-later) does the real work. Sippy downloads the [Sikarugir](https://github.com/Sikarugir-App) build of it on request.
+- [Legendary](https://github.com/legendary-gl/legendary) (GPL-3.0) powers the Epic library. Sippy downloads the official release on request and runs it as a separate program.
+- [MacGameFix](https://github.com/MathiasKowoll/MacGameFix) (GPL-3.0) found and fixed what Forza Horizon 6 needs on a Mac. The two Forza files in the app are built from its source, which is in [tools/forza](tools/forza) with Sippy's changes.
+
+Full details: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Sippy is an independent project. It isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, Playground Games, Xbox, GameHub, CodeWeavers, or the Wine project. Product names are trademarks of their owners and identify the software Sippy can install.
