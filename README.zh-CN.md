@@ -14,12 +14,25 @@
 
 <table>
   <tr>
+    <td width="50%"><img src="docs/images/forza-horizon-6.jpg" alt="经由 Sippy 在 Mac 上运行的《极限竞速：地平线 6》标题画面：寺庙前樱花下的一辆红色跑车"></td>
+    <td width="50%"><img src="docs/images/gta-v-launch.jpg" alt="经由 Sippy 在 Mac 上启动的 GTA V 增强版，显示 Rockstar Games 标志"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>《极限竞速：地平线 6》</b>标题画面</td>
+    <td align="center"><b>GTA V 增强版</b>正在启动</td>
+  </tr>
+</table>
+
+<p align="center"><sub>两款游戏都在一台 Apple 芯片 MacBook Pro 上由 Sippy 启动。</sub></p>
+
+<table>
+  <tr>
     <td width="50%"><img src="docs/images/steam-games.png" alt="Sippy 的“Steam 游戏”页面，列出《极限竞速：地平线 6》等已安装的 Steam 游戏，每个都有“开始游戏”按钮"></td>
     <td width="50%"><img src="docs/images/epic-games.png" alt="Sippy 的“Epic Games”页面，GTA V 增强版已安装，可以开始游戏"></td>
   </tr>
   <tr>
-    <td align="center">Steam 上的<b>《极限竞速：地平线 6》</b></td>
-    <td align="center">Epic 上的 <b>GTA V 增强版</b></td>
+    <td align="center">Sippy 的<b>“Steam 游戏”</b>页面</td>
+    <td align="center">Sippy 的 <b>Epic Games</b> 页面</td>
   </tr>
 </table>
 

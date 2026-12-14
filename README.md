@@ -14,12 +14,25 @@
 
 <table>
   <tr>
+    <td width="50%"><img src="docs/images/forza-horizon-6.jpg" alt="Forza Horizon 6 title screen running on a Mac through Sippy: a red sports car under cherry blossoms in front of a temple"></td>
+    <td width="50%"><img src="docs/images/gta-v-launch.jpg" alt="GTA V Enhanced starting up on a Mac through Sippy, showing the Rockstar Games logo"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Forza Horizon 6</b> at its title screen</td>
+    <td align="center"><b>GTA V Enhanced</b> starting up</td>
+  </tr>
+</table>
+
+<p align="center"><sub>Both started from Sippy on an Apple Silicon MacBook Pro.</sub></p>
+
+<table>
+  <tr>
     <td width="50%"><img src="docs/images/steam-games.png" alt="Sippy's Steam Games page with Forza Horizon 6 and other installed Steam games, each with a Play button"></td>
     <td width="50%"><img src="docs/images/epic-games.png" alt="Sippy's Epic Games page with Grand Theft Auto V Enhanced installed and ready to play"></td>
   </tr>
   <tr>
-    <td align="center"><b>Forza Horizon 6</b> from Steam</td>
-    <td align="center"><b>GTA V Enhanced</b> from Epic</td>
+    <td align="center">Sippy's <b>Steam Games</b> page</td>
+    <td align="center">Sippy's <b>Epic Games</b> page</td>
   </tr>
 </table>
 
