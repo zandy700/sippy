@@ -411,10 +411,10 @@ struct EpicPlayButton: View {
         } else if epic.preparingLaunch == game.appName {
             ProgressView().controlSize(.small)
         } else {
-            Button("Play") { epic.play(game) }
+            Button("Play") { model.playEpic(game) }
                 .buttonStyle(.borderedProminent)
-                .disabled(model.busy || epic.preparingLaunch != nil)
-                .help(model.busy ? Text("Wait for the program that’s running to finish") : Text("Play \(game.title)"))
+                .disabled(epic.preparingLaunch != nil)
+                .help(Text("Play \(game.title)"))
                 .accessibilityLabel(Text("Play \(game.title)"))
         }
     }

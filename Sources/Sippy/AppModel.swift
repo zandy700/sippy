@@ -302,6 +302,7 @@ import UniformTypeIdentifiers
             invocation = invocation.adding(environment: ["WINE_PROCESS_ENV_DIR": environmentFolder.path])
         }
         record(String(localized: "Running \(file.lastPathComponent) in \(bottle.name)…"))
+        activeProgram = file.lastPathComponent
         if remember { var saved = bottle; saved.lastExecutable = file.path; saved.lastArguments = arguments; try store.save(saved); refresh() }
         let executionLog = store.logURL(for: bottle.id)
         lastLog = executionLog
@@ -320,7 +321,7 @@ import UniformTypeIdentifiers
         Task {
             do { try await execute(bottle, file: file, arguments: arguments, remember: remember) }
             catch { self.error = Self.message(for: error); record(Self.message(for: error)) }
-            runningOperation = false; activeBottle = nil
+            runningOperation = false; activeBottle = nil; activeProgram = nil
         }
     }
     func testRuntime() {
@@ -341,7 +342,7 @@ import UniformTypeIdentifiers
     /// so they are not saved in bottle.json or written to the log.
     func runEpicGame(_ bottle: Bottle, plan: EpicLaunchPlan, appName: String, title: String) {
         guard !busy, bottle.state == .ready else { return }
-        runningOperation = true; activeBottle = bottle; runningEpicApp = appName
+        runningOperation = true; activeBottle = bottle; runningEpicApp = appName; activeProgram = title
         record(String(localized: "Starting \(title) in \(bottle.name)…"))
         Task {
             do {
@@ -369,7 +370,7 @@ import UniformTypeIdentifiers
                     self.error = message; record(message)
                 }
             } catch { self.error = Self.message(for: error); record(Self.message(for: error)) }
-            runningOperation = false; activeBottle = nil; runningEpicApp = nil
+            runningOperation = false; activeBottle = nil; runningEpicApp = nil; activeProgram = nil
         }
     }
 
@@ -516,7 +517,7 @@ import UniformTypeIdentifiers
                 catch { self.error = Self.message(for: error); record(Self.message(for: error)) }
             }
         } else {
-            error = String(localized: "Wait for the program that’s running in \(activeBottle?.name ?? "another bottle") to finish, then try again.")
+            pendingLaunch = PendingLaunch(title: game.name, target: .steam(bottle: bottle.id, appID: game.appID))
         }
     }
 
@@ -613,15 +614,66 @@ import UniformTypeIdentifiers
         case let .epic(appName):
             selectedSection = .epic
             Task {
-                if !epic.installed.contains(where: { $0.appName == appName }) { await epic.refresh() }
+                // Right after Sippy starts, the Epic library is still loading: wait for it (up to a minute).
+                for _ in 0..<120 {
+                    if epic.installed.contains(where: { $0.appName == appName }) { break }
+                    if epic.setup != .checking, !epic.loading, epic.setup != .ready || epic.isSignedIn { break }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                if !epic.installed.contains(where: { $0.appName == appName }), epic.setup == .ready { await epic.refresh() }
                 guard let game = epic.installed.first(where: { $0.appName == appName }) else {
                     error = String(localized: "This Epic game isn’t installed anymore. Add the shortcut again from Epic Games.")
                     return
                 }
-                epic.play(game)
+                playEpic(game)
             }
         }
     }
+
+    /// Plays an Epic game, or, while something else runs, asks to close it first.
+    func playEpic(_ game: EpicInstalledGame) {
+        if busy { pendingLaunch = PendingLaunch(title: game.title, target: .epic(appName: game.appName)) }
+        else { epic.play(game) }
+    }
+
+    // MARK: Starting a game while something else runs
+
+    struct PendingLaunch: Identifiable, Equatable {
+        let title: String
+        let target: GameShortcut.Target
+        var id: String { title }
+    }
+    /// A game waiting for the program that runs now to close (asked in MainView).
+    @Published var pendingLaunch: PendingLaunch?
+    /// The file name of the program Sippy runs now, or the Epic game's title.
+    @Published private(set) var activeProgram: String?
+    var runningSteam: Bool { activeProgram?.lowercased() == "steam.exe" }
+    /// What runs, as a person would name it: "Steam" rather than steam.exe.
+    var activeProgramName: String? { runningSteam ? "Steam" : activeProgram }
+
+    /// Closes what runs (Steam the normal way, anything else as Stop does), waits until Sippy is
+    /// free, then starts the waiting game.
+    func closeRunningAndStart() {
+        guard let pending = pendingLaunch else { return }
+        pendingLaunch = nil
+        if quittingSteam {
+            // Already closing; just wait below.
+        } else if runningSteam, let bottle = activeBottle, let steam = CatalogApp.popular.first(where: { $0.id == "steam" }) {
+            quitSteam(steam, in: bottle)
+        } else {
+            stopOperation()
+        }
+        record(String(localized: "Starting \(pending.title) when the program that’s running has closed…"))
+        Task {
+            for _ in 0..<240 where busy { try? await Task.sleep(for: .milliseconds(500)) }
+            guard !busy else {
+                error = String(localized: "The program that’s running didn’t close. Close it, then start \(pending.title) again.")
+                return
+            }
+            open(link: GameShortcut.url(for: pending.target))
+        }
+    }
+
 
     /// Wine builds a bottle can switch to: the default, the ones bottles use, their sibling adapters
     /// (such as D3DMetal or DXMT variants) and runtimes in Sippy's data folder.

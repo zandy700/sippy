@@ -318,3 +318,11 @@
 "This game’s bottle or install is gone. Add the shortcut again from Steam Games." = "此游戏的容器或安装已不存在。请在“Steam 游戏”中重新添加快捷方式。";
 "This Epic game isn’t installed anymore. Add the shortcut again from Epic Games." = "此 Epic 游戏已不再安装。请在“Epic Games”中重新添加快捷方式。";
 "This game’s name can’t be used as an app name." = "此游戏名称不能用作应用名称。";
+"%@ is running" = "%@ 正在运行";
+"Another program" = "另一个程序";
+"Quit Steam and Play %@" = "退出 Steam 并开始游戏：%@";
+"Stop It and Play %@" = "停止它并开始游戏：%@";
+"Sippy runs one program at a time. It closes Steam the normal way, then starts %@." = "Sippy 一次只运行一个程序。它会正常关闭 Steam，然后启动 %@。";
+"Sippy runs one program at a time. Every Windows program in “%@” closes right away, and unsaved work in them is lost. Save first." = "Sippy 一次只运行一个程序。“%@”中的所有 Windows 程序会立即关闭，未保存的内容会丢失。请先保存。";
+"Starting %@ when the program that’s running has closed…" = "正在运行的程序关闭后将启动 %@…";
+"The program that’s running didn’t close. Close it, then start %@ again." = "正在运行的程序没有关闭。请关闭它，然后重新启动 %@。";

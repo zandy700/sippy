@@ -46,6 +46,23 @@ struct MainView: View {
                 }
             }
             .frame(minWidth: 560)
+            // A game asked for while something else runs (a shortcut or Play): close it and play?
+            .alert(Text("\(model.activeProgramName ?? String(localized: "Another program")) is running"),
+                   isPresented: Binding(get: { model.pendingLaunch != nil }, set: { if !$0 { model.pendingLaunch = nil } }),
+                   presenting: model.pendingLaunch) { pending in
+                if model.runningSteam {
+                    Button("Quit Steam and Play \(pending.title)") { model.closeRunningAndStart() }
+                } else {
+                    Button("Stop It and Play \(pending.title)", role: .destructive) { model.closeRunningAndStart() }
+                }
+                Button("Cancel", role: .cancel) { model.pendingLaunch = nil }
+            } message: { pending in
+                if model.runningSteam {
+                    Text("Sippy runs one program at a time. It closes Steam the normal way, then starts \(pending.title).")
+                } else {
+                    Text("Sippy runs one program at a time. Every Windows program in “\(model.activeBottle?.name ?? "")” closes right away, and unsaved work in them is lost. Save first.")
+                }
+            }
         }
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
