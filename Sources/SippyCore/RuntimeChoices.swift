@@ -50,7 +50,7 @@ extension BottleStore {
         let runtime = try WineRuntime(selection: selection)
         guard var bottle = try load().first(where: { $0.id == id }) else { throw BottleError.uninitialized }
         if try WineRunner.isOperationLocked(directory(id).appendingPathComponent("operation.lock")) { throw BottleError.busy }
-        if GameHubComponents.isAdapter(runtime.executable) { try? ProtonUserProfile.link(prefix: prefix(id)) }
+        if GameHubComponents.isAdapter(runtime.executable) { _ = try? ProtonUserProfile.link(prefix: prefix(id)) }
         bottle.runtimePath = runtime.executable.path
         try save(bottle)
         return bottle

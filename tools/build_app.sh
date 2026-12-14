@@ -35,10 +35,11 @@ import plistlib,sys,pathlib
 app,root=map(pathlib.Path,sys.argv[1:])
 info={"CFBundleIdentifier":"org.sippy.desktop", "CFBundleName":"Sippy",
       "CFBundleExecutable":"Sippy", "CFBundleIconFile":"Sippy", "CFBundlePackageType":"APPL",
-      "CFBundleShortVersionString":"0.4.0", "CFBundleVersion":"5",
+      "CFBundleShortVersionString":"0.5.0", "CFBundleVersion":"6",
       "LSMinimumSystemVersion":"13.0", "NSHighResolutionCapable":True,
       "NSPrincipalClass":"NSApplication",
-      "CFBundleDevelopmentRegion":"en", "CFBundleLocalizations":["en","zh-Hans"]}
+      "CFBundleDevelopmentRegion":"en", "CFBundleLocalizations":["en","zh-Hans"],
+      "CFBundleURLTypes":[{"CFBundleURLName":"org.sippy.play","CFBundleURLSchemes":["sippy"]}]}
 if not __import__('os').environ.get('SIPPY_PORTABLE_BUILD'):
     info['OBWorkspaceDataRoot']=str(root/'.local/data')
     staged_runtime=root/'.local/runtime/sikarugir-10.0_8/launch/wine'

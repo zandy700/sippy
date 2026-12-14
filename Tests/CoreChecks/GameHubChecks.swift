@@ -244,4 +244,64 @@ func forzaChecks(root: URL, gptkAdapter: URL, gptkRoot: URL) throws {
     var notPE = Data("not a PE file at all, just text".utf8)
     try expectThrows("A file that isn't a PE was renamed") { try PEImage.renameExport(&notPE, to: "x.dll") }
     print("PASS: Forza Horizon 6 gets the D3D12 proxy, D3DMetal as apd12, its own environment and override; steamuser links to the bottle's user")
+    try steamShortcutChecks(root: root.appendingPathComponent("shortcuts"))
+}
+
+/// Steam games read from a bottle's libraries, and the game shortcuts' links and apps.
+func steamShortcutChecks(root: URL) throws {
+    let fm = FileManager.default
+    let prefix = root.appendingPathComponent("prefix", isDirectory: true)
+    let steam = prefix.appendingPathComponent("drive_c/Program Files (x86)/Steam", isDirectory: true)
+    let other = root.appendingPathComponent("Other Library", isDirectory: true)
+    func game(_ library: URL, _ id: String, _ name: String, _ folder: String, flags: Int = 4, exe: String? = nil) throws {
+        let apps = library.appendingPathComponent("steamapps", isDirectory: true)
+        let dir = apps.appendingPathComponent("common/\(folder)", isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        if let exe { try Data(repeating: 1, count: 64).write(to: dir.appendingPathComponent(exe)) }
+        try Data("\"AppState\"\n{\n\t\"appid\"\t\t\"\(id)\"\n\t\"name\"\t\t\"\(name)\"\n\t\"StateFlags\"\t\t\"\(flags)\"\n\t\"installdir\"\t\t\"\(folder)\"\n}\n".utf8)
+            .write(to: apps.appendingPathComponent("appmanifest_\(id).acf"))
+    }
+    try fm.createDirectory(at: steam, withIntermediateDirectories: true)
+    try Data("MZ".utf8).write(to: steam.appendingPathComponent("steam.exe"))
+    try game(steam, "228980", "Steamworks Common Redistributables", "Steamworks Shared")
+    try game(steam, "2483190", "Forza Horizon 6", "ForzaHorizon6", exe: "forzahorizon6.exe")
+    try game(steam, "2290180", "Riders Republic", "RidersRepublic", flags: 6)
+    try game(other, "1426210", "It Takes Two", "ItTakesTwo")
+    try game(steam, "666", "Escape", "..")
+    let windowsOther = "Z:" + other.path.replacingOccurrences(of: "/", with: "\\\\")
+    try Data("\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\"\n\t}\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"\(windowsOther)\"\n\t}\n}\n".utf8)
+        .write(to: steam.appendingPathComponent("steamapps/libraryfolders.vdf"))
+    let games = SteamLibrary.installedGames(prefix: prefix)
+    try expect(games.map(\.name) == ["Forza Horizon 6", "It Takes Two", "Riders Republic"],
+               "Unexpected Steam games: \(games.map(\.name))")
+    try expect(games.first { $0.appID == "2290180" }?.needsUpdate == true && games.first { $0.appID == "2483190" }?.needsUpdate == false,
+               "Steam's update state was not read")
+    try expect(SteamLibrary.mainExecutable(of: games[0])?.lastPathComponent == "forzahorizon6.exe", "The game's program was not found")
+
+    let bottle = UUID()
+    let steamTarget = GameShortcut.Target.steam(bottle: bottle, appID: "2483190")
+    try expect(GameShortcut.target(from: GameShortcut.url(for: steamTarget)) == steamTarget
+               && GameShortcut.target(from: GameShortcut.url(for: .epic(appName: "8769e240_x-1"))) == .epic(appName: "8769e240_x-1"),
+               "Shortcut links do not round-trip")
+    for bad in ["sippy://play?store=steam&bottle=\(bottle.uuidString)&app=24;rm", "sippy://play?store=epic&app=a/b",
+                "sippy://play?store=steam&app=1", "sippy://other?store=epic&app=x", "https://play?store=epic&app=x",
+                "sippy://play?store=epic&app=x&app=y", "sippy://play?store=epic&app=x&extra=1"] {
+        try expect(GameShortcut.target(from: URL(string: bad)!) == nil, "A bad link was accepted: \(bad)")
+    }
+    let applications = root.appendingPathComponent("Applications", isDirectory: true)
+    let app = try GameShortcut.create(name: "Forza Horizon 6", target: steamTarget, icon: nil, in: applications)
+    let script = try String(contentsOf: app.appendingPathComponent("Contents/MacOS/launch"), encoding: .utf8)
+    try expect(GameShortcut.isShortcut(app) && script.contains("/usr/bin/open 'sippy://play?store=steam&bottle=\(bottle.uuidString)&app=2483190'")
+               && GameShortcut.existing(for: steamTarget, name: "Forza Horizon 6", in: applications) == app,
+               "The shortcut app is wrong: \(script)")
+    try expect(try GameShortcut.create(name: "Forza Horizon 6", target: steamTarget, icon: nil, in: applications) == app,
+               "Sippy's own shortcut was not replaced")
+    let foreign = applications.appendingPathComponent("Someone Else.app/Contents", isDirectory: true)
+    try fm.createDirectory(at: foreign, withIntermediateDirectories: true)
+    try expectThrows("Another app was replaced by a shortcut") {
+        try GameShortcut.create(name: "Someone Else", target: steamTarget, icon: nil, in: applications)
+    }
+    try expect(try GameShortcut.create(name: "../Odd: Name", target: .epic(appName: "x"), icon: nil, in: applications).lastPathComponent == "-Odd - Name.app",
+               "A game name was not made a safe file name")
+    print("PASS: Steam games come from every library in a bottle; game shortcuts make safe sippy:// links and apps")
 }

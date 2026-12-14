@@ -186,7 +186,7 @@ struct EpicArt: View {
     }
 }
 
-private struct EpicSection<Content: View>: View {
+struct EpicSection<Content: View>: View {
     let title: Text
     var trailing: AnyView?
     @ViewBuilder var content: Content
@@ -376,6 +376,10 @@ private struct EpicInstalledRow: View {
             Menu {
                 Button("Update") { epic.update(game) }.disabled(epic.operation != nil)
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: game.installPath)]) }
+                Button(model.hasShortcut(name: game.title, target: .epic(appName: game.appName)) ? LocalizedStringKey("Update Shortcut in Applications") : LocalizedStringKey("Add to Applications")) {
+                    model.addShortcut(name: game.title, target: .epic(appName: game.appName),
+                                      image: game.executableURL.flatMap { WindowsIcon.icoData(fromExecutable: $0) }.flatMap(NSImage.init(data:)))
+                }
                 Divider()
                 Button("Uninstall…") { uninstall() }
                     .disabled(epic.operation != nil || epic.isRunning(game.appName))

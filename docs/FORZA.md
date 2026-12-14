@@ -13,7 +13,7 @@ Most of the work comes from [MacGameFix](https://github.com/MathiasKowoll/MacGam
 ## Steps
 
 1. In **Bottles**, set the Steam bottle's Wine to **gamehub-wine-proton-11.0 (gptk-4.0-2)**. Quit Steam in the bottle first. Your Steam sign-in is kept: Sippy links GameHub's Windows user name (`steamuser`) to the bottle's user.
-2. Open Steam from Sippy. Sippy sets up Forza each time it starts a program in the bottle.
+2. Open Steam from Sippy, or press **Play** on Forza in **Steam Games**. Sippy sets up Forza each time it starts a program in the bottle. **… → Add to Applications** gives Forza its own app for Spotlight.
 3. Press **Play** in Steam.
 
 The first minutes, and the first time you reach a new area, can freeze briefly while D3DMetal converts the game's shaders. They're kept for next time.
