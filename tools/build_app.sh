@@ -27,6 +27,7 @@ cp -R docs/tutorial-images "$app_path/Contents/Resources/tutorial-images"
 cp assets/Sippy.icns "$app_path/Contents/Resources/Sippy.icns"
 # Windows program Sippy copies into bottles to start Epic games; built by tools/epic-parent/build.sh.
 cp assets/EpicGamesLauncher.exe "$app_path/Contents/Resources/EpicGamesLauncher.exe"
+cp assets/forza/d3d12-fh6.dll assets/forza/sippy-wine-hooks.dylib "$app_path/Contents/Resources/"
 cp "$binary_dir/Sippy" "$app_path/Contents/MacOS/Sippy.next"
 mv -f "$app_path/Contents/MacOS/Sippy.next" "$app_path/Contents/MacOS/Sippy"
 python3 - "$app_path" "$project_root" <<'PY'
@@ -34,7 +35,7 @@ import plistlib,sys,pathlib
 app,root=map(pathlib.Path,sys.argv[1:])
 info={"CFBundleIdentifier":"org.sippy.desktop", "CFBundleName":"Sippy",
       "CFBundleExecutable":"Sippy", "CFBundleIconFile":"Sippy", "CFBundlePackageType":"APPL",
-      "CFBundleShortVersionString":"0.3.1", "CFBundleVersion":"4",
+      "CFBundleShortVersionString":"0.4.0", "CFBundleVersion":"5",
       "LSMinimumSystemVersion":"13.0", "NSHighResolutionCapable":True,
       "NSPrincipalClass":"NSApplication",
       "CFBundleDevelopmentRegion":"en", "CFBundleLocalizations":["en","zh-Hans"]}

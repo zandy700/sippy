@@ -16,6 +16,7 @@ Sippy is a free, open-source macOS app for installing and opening Windows game s
 ## Features
 
 - **Store setup for 8 apps:** Steam, Epic Games Store, Battle.net, EA app, GOG Galaxy, Rockstar Games Launcher, Ubisoft Connect and Quicken Classic. Sippy downloads the publisher's installer where there's a direct link, or lets you pick the file. Per-store status is in [docs/APPLICATIONS.md](docs/APPLICATIONS.md).
+- **Forza Horizon 6 from Steam (new in 0.4.0):** in a Steam bottle on GameHub's Wine, Sippy sets up the game with fixes from [MacGameFix](https://github.com/MathiasKowoll/MacGameFix) for its graphics and copy protection. Tested to the open world on one Mac. See [docs/FORZA.md](docs/FORZA.md).
 - **Rockstar games from Epic (new in 0.3.0):** GTA V Enhanced starts from Sippy's Epic library through Rockstar's launcher, using the Wine and graphics parts GameHub installed on your Mac. Sippy installs Rockstar's launcher and Social Club, updates the launcher once, and applies the settings it needs. See [docs/ROCKSTAR.md](docs/ROCKSTAR.md).
 - **Epic Games Library:** Epic's Windows launcher can't install games under Wine, so Sippy can talk to Epic through [Legendary](https://github.com/legendary-gl/legendary), a free and open-source Epic Games client. Sign in, install or import your Epic games, and play them with Wine in a bottle, with download progress, cancel and resume. Sippy downloads Legendary (about 15 MB) only when you set this up, and checks it against a SHA-256 pinned in the source before running it.
 - **Bottles:** each store or game gets its own Wine prefix, and each bottle remembers its Wine engine and the last app you ran (with its arguments). You can switch a bottle to another Wine build under **Bottles**, for example a D3DMetal build for DirectX 12 games.
@@ -67,6 +68,7 @@ site/                Website (sippy.pages.dev)
 - **Compatibility varies by game.** Sippy is a front end for Wine; if a game doesn't work in Wine on macOS, it won't work in Sippy.
 - **Anti-cheat:** many online games use kernel-level anti-cheat that doesn't run under Wine. Expect those to fail.
 - **Epic Games through Legendary is new.** Sign-in, install, import and launch are covered by offline checks. GTA V Enhanced was tested by hand from a new bottle to the game on one Apple Silicon Mac. Games with anti-cheat (GTA Online, BattlEye, Easy Anti-Cheat) won't run.
+- **Forza Horizon 6 needs GameHub's Wine** and was tested on one Mac with one game build; it may ask for Xbox sign-in at each start, and online play is untested. See [docs/FORZA.md](docs/FORZA.md).
 - **Rockstar games need GameHub's Wine.** Sippy doesn't ship it; without GameHub installed, Rockstar's launcher won't start. GTA V Enhanced also needs a community graphics fix Sippy can't include. See [docs/ROCKSTAR.md](docs/ROCKSTAR.md).
 - **One operation at a time** in the UI. Graphics backends are chosen by picking a bottle's Wine build, not with a separate switch.
 - Some store fixes (EA, Epic, Quicken) were done by hand in testing and aren't automated yet.
@@ -75,6 +77,6 @@ Compatibility reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Sippy's source code is under the [MIT License](LICENSE). Wine and the other components Sippy can download keep their own licenses (Wine is LGPL-2.1-or-later). Legendary is GPL-3.0: Sippy doesn't bundle or link it, but downloads the official release on request and runs it as a separate program. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Sippy's source code is under the [MIT License](LICENSE). Wine and the other components Sippy can download keep their own licenses (Wine is LGPL-2.1-or-later). Legendary is GPL-3.0: Sippy doesn't bundle or link it, but downloads the official release on request and runs it as a separate program. The two Forza Horizon 6 files in the app are built from MacGameFix and are GPL-3.0-or-later; their source is in [tools/forza](tools/forza). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Sippy is an independent project. It isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, CodeWeavers, or the Wine project. Product names are trademarks of their owners and are used only to identify the software Sippy can install.

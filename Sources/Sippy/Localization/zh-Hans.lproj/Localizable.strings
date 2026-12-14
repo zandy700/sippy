@@ -299,3 +299,8 @@
 "Turned on stereo sound for GTA V (commandline.txt)." = "已为 GTA V 开启立体声（commandline.txt）。";
 "GTA V needs a graphics fix that Sippy can't include. Install it from %@, then play again." = "GTA V 需要一个 Sippy 无法附带的图形修复。请从 %@ 安装，然后重新开始游戏。";
 "Set GTA V to fill the whole screen, including the area beside the notch." = "已将 GTA V 设置为全屏显示，包括刘海两侧的区域。";
+"Linked the Windows user “steamuser” to this bottle’s user, so programs keep their settings." = "已将 Windows 用户“steamuser”链接到此容器的用户，程序会保留其设置。";
+"Forza Horizon 6 needs GameHub’s Wine with GPTK 4 in this bottle. Choose “gamehub-wine-proton-11.0 (gptk-4.0-2)” as the bottle’s Wine." = "《极限竞速：地平线 6》需要此容器使用 GameHub 的 Wine 和 GPTK 4。请将容器的 Wine 设为“gamehub-wine-proton-11.0 (gptk-4.0-2)”。";
+"This copy of Sippy is missing its Forza Horizon 6 files." = "此 Sippy 副本缺少《极限竞速：地平线 6》所需的文件。";
+"Couldn't set up Forza Horizon 6 in %@: %@" = "无法在 %1$@ 中设置《极限竞速：地平线 6》：%2$@";
+"Set up Forza Horizon 6 in %@." = "已在 %@ 中设置《极限竞速：地平线 6》。";
