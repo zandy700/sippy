@@ -46,6 +46,10 @@ When you choose **Set Up Epic Games**, Sippy downloads one standalone build of [
 
 When GameHub is installed, Sippy writes small scripts that run GameHub's Wine builds with Apple's Game Porting Toolkit or DXMT from where GameHub keeps them (`~/Library/Application Support/com.gamemac.www`). Sippy doesn't copy, bundle or download any of them, and copies only the free fonts that ship with a Wine build into that Wine's bottles. Each component keeps its own license.
 
+## MacGameFix (Forza Horizon 6 files, GPL-3.0)
+
+Sippy's app includes two files built from [MacGameFix](https://github.com/MathiasKowoll/MacGameFix) by Mathias Kowoll and contributors, licensed under the GNU General Public License, version 3 or later: `d3d12-fh6.dll` (its Forza Horizon 6 D3D12 proxy, which derives from Gauthier Piarrette's Highball `tsshim` and xvferxedd's Forza Horizon 5 fix) and `sippy-wine-hooks.dylib` (its engine fixes, with a small host written for Sippy). Sippy copies them into a bottle for Forza Horizon 6; Sippy's own code doesn't link them. Their full source, Sippy's changes and the GPL text are in [`tools/forza`](tools/forza), and `tools/forza/build.sh` rebuilds them.
+
 ## Community GTA V Enhanced fix (not included)
 
 The GTA V Enhanced graphics fix from [vnahornyi/GameHub-MacOS-Game-Fixes](https://github.com/vnahornyi/GameHub-MacOS-Game-Fixes/tree/main/GTA-V-Enhanced-Epic) has no license, so Sippy doesn't include it. Sippy only checks whether it's in the game folder and applies the plain registry settings and launch option its README describes.

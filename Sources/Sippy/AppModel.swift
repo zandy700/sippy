@@ -292,7 +292,15 @@ import UniformTypeIdentifiers
     private func execute(_ bottle: Bottle, file: URL, arguments: [String] = []) async throws {
         let runtime = try WineRuntime(selection: URL(fileURLWithPath: bottle.runtimePath))
         installFonts(in: bottle, runtime: runtime)
-        let invocation = try runtime.launch(prefix: store.prefix(bottle.id), file: file, arguments: arguments)
+        if GameHubComponents.isAdapter(runtime.executable), (try? ProtonUserProfile.link(prefix: store.prefix(bottle.id))) == true {
+            record(String(localized: "Linked the Windows user “steamuser” to this bottle’s user, so programs keep their settings."))
+        }
+        try await prepareForza(bottle, runtime: runtime)
+        var invocation = try runtime.launch(prefix: store.prefix(bottle.id), file: file, arguments: arguments)
+        let environmentFolder = store.directory(bottle.id).appendingPathComponent("process-env", isDirectory: true)
+        if GameHubComponents.isAdapter(runtime.executable), FileManager.default.fileExists(atPath: environmentFolder.path) {
+            invocation = invocation.adding(environment: ["WINE_PROCESS_ENV_DIR": environmentFolder.path])
+        }
         record(String(localized: "Running \(file.lastPathComponent) in \(bottle.name)…"))
         var saved = bottle; saved.lastExecutable = file.path; saved.lastArguments = arguments; try store.save(saved); refresh()
         let executionLog = store.logURL(for: bottle.id)
@@ -440,6 +448,39 @@ import UniformTypeIdentifiers
             record(String(localized: "GTA V needs a graphics fix that Sippy can't include. Install it from \(RockstarSupport.gtaFixURL.absoluteString), then play again."))
         }
         return extra
+    }
+
+    /// Sets up Forza Horizon 6 when the bottle's Steam library has it (see `ForzaSupport`): the D3D12
+    /// proxy beside the game, D3DMetal under the proxy's name for it, the game's own environment and its
+    /// DLL override. Needs GameHub's Wine with GPTK 4; with another Wine it only says so.
+    private func prepareForza(_ bottle: Bottle, runtime: WineRuntime) async throws {
+        let prefix = store.prefix(bottle.id)
+        guard ForzaSupport.gameDirectory(prefix: prefix) != nil else { return }
+        guard let gptk = ForzaSupport.gptkWineDirectory(runtime: runtime.executable) else {
+            record(String(localized: "Forza Horizon 6 needs GameHub’s Wine with GPTK 4 in this bottle. Choose “gamehub-wine-proton-11.0 (gptk-4.0-2)” as the bottle’s Wine."))
+            return
+        }
+        guard let proxy = Bundle.main.url(forResource: "d3d12-fh6", withExtension: "dll"),
+              let hooks = Bundle.main.url(forResource: "sippy-wine-hooks", withExtension: "dylib") else {
+            record(String(localized: "This copy of Sippy is missing its Forza Horizon 6 files."))
+            return
+        }
+        do {
+            try ForzaSupport.prepare(prefix: prefix, bottleDirectory: store.directory(bottle.id), gptkWine: gptk,
+                                     resources: .init(proxy: proxy, hooks: hooks))
+        } catch {
+            record(String(localized: "Couldn't set up Forza Horizon 6 in \(bottle.name): \(Self.message(for: error))"))
+            return
+        }
+        guard !ForzaSupport.hasRegistry(prefix: prefix) else { return }
+        let reg = prefix.appendingPathComponent("drive_c/sippy-forza.reg")
+        try Data(ForzaSupport.registry.utf8).write(to: reg, options: .atomic)
+        defer { try? FileManager.default.removeItem(at: reg) }
+        let result = try await WineRunner.run(runtime.invocation(prefix: prefix, arguments: ["regedit.exe", "/S", "C:\\sippy-forza.reg"]),
+                                              logURL: store.logURL(for: bottle.id),
+                                              lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
+        await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
+        if result.exitCode == 0 { record(String(localized: "Set up Forza Horizon 6 in \(bottle.name).")) }
     }
 
     /// Wine builds a bottle can switch to: the default, the ones bottles use, their sibling adapters

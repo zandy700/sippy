@@ -177,4 +177,71 @@ func gameHubChecks(root: URL) throws {
     try expect(try RockstarSupport.fitGTAToScreen(prefix: prefix, width: 1800, fullHeight: 1169, belowNotchHeight: 1125) == 0,
                "GTA's resolution was changed twice")
     print("PASS: Epic games start under the stand-in; Rockstar titles get the DXMT launcher environment and GTA V settings")
+    try forzaChecks(root: root.appendingPathComponent("forza"), gptkAdapter: gptkAdapter, gptkRoot: gptkRoot)
+}
+
+/// Forza Horizon 6 in a Steam bottle on a GameHub GPTK adapter. The shipped proxy stands in for
+/// D3DMetal's d3d12.dll: both are PE files that export "d3d12.dll".
+func forzaChecks(root: URL, gptkAdapter: URL, gptkRoot: URL) throws {
+    let fm = FileManager.default
+    let assets = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().appendingPathComponent("assets/forza", isDirectory: true)
+    let proxy = assets.appendingPathComponent("d3d12-fh6.dll"), hooks = assets.appendingPathComponent("sippy-wine-hooks.dylib")
+    try expect(fm.fileExists(atPath: proxy.path) && fm.fileExists(atPath: hooks.path), "The Forza files are missing from assets/forza")
+
+    let gptkWine = gptkRoot.appendingPathComponent("wine", isDirectory: true)
+    try expect(ForzaSupport.gptkWineDirectory(runtime: gptkAdapter) == nil, "A GPTK without d3d12.so was taken")
+    try fm.createDirectory(at: gptkWine.appendingPathComponent("x86_64-unix"), withIntermediateDirectories: true)
+    try Data("so".utf8).write(to: gptkWine.appendingPathComponent("x86_64-unix/d3d12.so"))
+    try fm.removeItem(at: gptkWine.appendingPathComponent("x86_64-windows/d3d12.dll"))
+    try fm.copyItem(at: proxy, to: gptkWine.appendingPathComponent("x86_64-windows/d3d12.dll"))
+    try expect(ForzaSupport.gptkWineDirectory(runtime: gptkAdapter)?.standardizedFileURL.path == gptkWine.standardizedFileURL.path,
+               "The adapter's GPTK folder was not found: \(String(describing: ForzaSupport.gptkWineDirectory(runtime: gptkAdapter)))")
+
+    let bottle = root.appendingPathComponent("bottle", isDirectory: true)
+    let prefix = bottle.appendingPathComponent("prefix", isDirectory: true)
+    let apps = prefix.appendingPathComponent("drive_c/Program Files (x86)/Steam/steamapps", isDirectory: true)
+    let game = apps.appendingPathComponent("common/ForzaHorizon6", isDirectory: true)
+    try fm.createDirectory(at: game, withIntermediateDirectories: true)
+    try Data("MZ".utf8).write(to: game.appendingPathComponent("forzahorizon6.exe"))
+    try expect(ForzaSupport.gameDirectory(prefix: prefix) == nil, "A game without Steam's manifest was taken as installed")
+    try Data("\"AppState\" {}".utf8).write(to: apps.appendingPathComponent("appmanifest_2483190.acf"))
+    try expect(ForzaSupport.gameDirectory(prefix: prefix) != nil, "The installed game was not found")
+    try Data("someone else's d3d12".utf8).write(to: game.appendingPathComponent("d3d12.dll"))
+
+    let resources = ForzaSupport.Resources(proxy: proxy, hooks: hooks)
+    let envFolder = try ForzaSupport.prepare(prefix: prefix, bottleDirectory: bottle, gptkWine: gptkWine, resources: resources)
+    try expect(try Data(contentsOf: game.appendingPathComponent("d3d12.dll")) == Data(contentsOf: proxy)
+               && (try String(contentsOf: game.appendingPathComponent("d3d12.dll.sippy-original"), encoding: .utf8)) == "someone else's d3d12",
+               "The proxy was not put beside the game, or the old d3d12.dll was not kept")
+    let alias = try Data(contentsOf: bottle.appendingPathComponent("fh6-d3d12/x86_64-windows/apd12.dll"))
+    try expect(alias.range(of: Data("apd12.dll\0".utf8)) != nil && alias == (try Data(contentsOf: prefix.appendingPathComponent("drive_c/windows/system32/apd12.dll"))),
+               "D3DMetal's alias does not export apd12.dll")
+    try expect((try fm.destinationOfSymbolicLink(atPath: bottle.appendingPathComponent("fh6-d3d12/x86_64-unix/apd12.so").path))
+               == gptkWine.appendingPathComponent("x86_64-unix/d3d12.so").path, "apd12.so does not point at D3DMetal's d3d12.so")
+    let env = try String(contentsOf: envFolder.appendingPathComponent("forzahorizon6.exe.env"), encoding: .utf8)
+    try expect(env.contains("D3DM_VENDOR_ID=4318\n") && env.contains("D3DM_SUPPORT_DXR=0\n")
+               && env.contains("DYLD_INSERT_LIBRARIES=\(hooks.path)\n")
+               && env.contains("WINEDLLPATH=\(gptkWine.path):\(bottle.appendingPathComponent("fh6-d3d12").path)\n"),
+               "The game's environment file is wrong: \(env)")
+    try ForzaSupport.prepare(prefix: prefix, bottleDirectory: bottle, gptkWine: gptkWine, resources: resources)
+    try expect((try String(contentsOf: game.appendingPathComponent("d3d12.dll.sippy-original"), encoding: .utf8)) == "someone else's d3d12",
+               "Preparing again replaced the kept d3d12.dll")
+
+    try expect(!ForzaSupport.hasRegistry(prefix: prefix), "A prefix without the override was taken as set up")
+    try Data("[Software\\\\Wine\\\\AppDefaults\\\\forzahorizon6.exe\\\\DllOverrides] 1\n\"*d3d12\"=\"native,builtin\"\n".utf8)
+        .write(to: prefix.appendingPathComponent("user.reg"))
+    try expect(ForzaSupport.hasRegistry(prefix: prefix) && ForzaSupport.registry.contains("\"*d3d12\"=\"native,builtin\"\r\n"),
+               "The game's DLL override is not recognized")
+
+    let users = prefix.appendingPathComponent("drive_c/users", isDirectory: true)
+    try fm.createDirectory(at: users.appendingPathComponent("player/AppData"), withIntermediateDirectories: true)
+    try fm.createDirectory(at: users.appendingPathComponent("Public"), withIntermediateDirectories: true)
+    try expect(try ProtonUserProfile.link(prefix: prefix)
+               && (try fm.destinationOfSymbolicLink(atPath: users.appendingPathComponent("steamuser").path)) == "player"
+               && !(try ProtonUserProfile.link(prefix: prefix)), "steamuser was not linked to the bottle's user once")
+
+    var notPE = Data("not a PE file at all, just text".utf8)
+    try expectThrows("A file that isn't a PE was renamed") { try PEImage.renameExport(&notPE, to: "x.dll") }
+    print("PASS: Forza Horizon 6 gets the D3D12 proxy, D3DMetal as apd12, its own environment and override; steamuser links to the bottle's user")
 }
