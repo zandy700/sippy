@@ -12,9 +12,16 @@
   <a href="README.md">English</a>
 </p>
 
-<p align="center">
-  <img src="docs/tutorial-images/zh-Hans/home.png" width="760" alt="Sippy 主页：已安装的 Steam、Epic Games Store、Ubisoft Connect 等商店带有“打开”按钮，下方是可添加的其他商店">
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/steam-games.png" alt="Sippy 的“Steam 游戏”页面，列出《极限竞速：地平线 6》等已安装的 Steam 游戏，每个都有“开始游戏”按钮"></td>
+    <td width="50%"><img src="docs/images/epic-games.png" alt="Sippy 的“Epic Games”页面，GTA V 增强版已安装，可以开始游戏"></td>
+  </tr>
+  <tr>
+    <td align="center">Steam 上的<b>《极限竞速：地平线 6》</b></td>
+    <td align="center">Epic 上的 <b>GTA V 增强版</b></td>
+  </tr>
+</table>
 
 Sippy 是一款免费、开源的 Mac 应用，借助 [Wine](https://www.winehq.org) 运行 Windows 游戏商店和游戏。选择一个商店，Sippy 会获取发行商的官方安装程序，在独立的“容器”（bottle，即单独的 Windows 环境）中运行它，然后给你一个“打开”按钮。你的 Epic 和 Steam 游戏有“开始游戏”按钮，也可以在“应用程序”中拥有自己的图标。Sippy 是原生 SwiftUI 应用，不含第三方库，采用 MIT 许可证。
 
@@ -33,10 +40,10 @@ Sippy 是一款免费、开源的 Mac 应用，借助 [Wine](https://www.winehq.
 | **Ubisoft Connect** | 🟡 显示登录界面 | 游戏未测试。 |
 | **EA app** | 🟡 可运行 | 登录未确认；测试中需手动修复。 |
 | **Quicken Classic** | 🟡 可运行 | 容器内需要 Microsoft .NET；激活未确认。 |
-| **Rockstar Games Launcher**（单独打开） | ❌ 错误 17 | 由 GTA V 在 GameHub 的 Wine 上启动时可用。 |
+| **Rockstar Games Launcher**（单独打开） | ❌ 错误 17 | 按指南设置后，由 GTA V 增强版启动时可用。 |
 | **GOG Galaxy** | ❌ 没有可用窗口 | |
 
-《极限竞速：地平线 6》和 GTA V 增强版需要 GameHub 应用安装在你 Mac 上的 Wine 和图形组件；Sippy 直接使用它们，不会附带。GTA V 增强版还需要一个 Sippy 无法附带的社区图形修复。各商店详情见 [docs/APP_TESTS.md](docs/APP_TESTS.md)（英文）。
+《极限竞速：地平线 6》和 GTA V 增强版需要带 Apple Game Porting Toolkit 4 的 Proton 11 Wine 版本，Sippy 不附带；需要准备什么见各自的指南（[极限竞速](docs/FORZA.md)、[GTA V](docs/ROCKSTAR.md)，英文）。GTA V 增强版还需要一个 Sippy 无法附带的社区图形修复。各商店详情见 [docs/APP_TESTS.md](docs/APP_TESTS.md)（英文）。
 
 ## 功能
 
@@ -69,6 +76,10 @@ Sippy 是一款免费、开源的 Mac 应用，借助 [Wine](https://www.winehq.
 3. 在**主页**点击**下载 Wine**。
 4. 在**可添加**中点击商店的**添加…**，按安装程序操作。Epic 游戏请改用侧边栏的 **Epic Games**。
 
+<p align="center">
+  <img src="docs/tutorial-images/zh-Hans/home.png" width="700" alt="Sippy 主页：已安装的 Steam、Epic Games Store、Ubisoft Connect 等商店带有“打开”按钮，下方是可添加的其他商店">
+</p>
+
 [教程](docs/TUTORIAL.zh-Hans.md)附有每一步的截图。
 
 ### 系统要求
@@ -76,7 +87,7 @@ Sippy 是一款免费、开源的 Mac 应用，借助 [Wine](https://www.winehq.
 - macOS 13 Ventura 或更高版本
 - Apple 芯片需要 [Rosetta 2](https://support.apple.com/zh-cn/102527)：Wine 以 Intel 代码运行。macOS 会提示安装。
 - Wine 约需 1 GB，另加商店和游戏所需空间
-- GTA V 增强版和《极限竞速：地平线 6》需要已安装 GameHub，并已下载其 Wine Proton 11.0 和 `gptk-4.0-2`。GTA V 增强版还需要在游戏文件夹中放入[社区修复](https://github.com/vnahornyi/GameHub-MacOS-Game-Fixes/tree/main/GTA-V-Enhanced-Epic)。
+- GTA V 增强版和《极限竞速：地平线 6》需要带 Game Porting Toolkit 4 的 Proton 11 Wine 版本（见各自的指南）。GTA V 增强版还需要在游戏文件夹中放入[社区修复](https://github.com/vnahornyi/GameHub-MacOS-Game-Fixes/tree/main/GTA-V-Enhanced-Epic)。
 
 ## 限制
 
@@ -110,4 +121,4 @@ Sippy 自身的代码采用 [MIT 许可证](LICENSE)。
 
 完整说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)（英文）。
 
-Sippy 是独立项目，与 Valve、Epic Games、暴雪、EA、GOG、Rockstar Games、育碧、Quicken、Playground Games、Xbox、GameHub、CodeWeavers 及 Wine 项目均无关联，也未获其认可或赞助。产品名称是其所有者的商标，仅用于标识 Sippy 可安装的软件。
+Sippy 是独立项目，与 Valve、Epic Games、暴雪、EA、GOG、Rockstar Games、育碧、Quicken、Playground Games、Xbox、CodeWeavers 及 Wine 项目均无关联，也未获其认可或赞助。产品名称是其所有者的商标，仅用于标识 Sippy 可安装的软件。

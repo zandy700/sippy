@@ -12,9 +12,16 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-<p align="center">
-  <img src="docs/tutorial-images/en/home.png" width="760" alt="Sippy's Home page: installed stores such as Steam, Epic Games Store and Ubisoft Connect with Open buttons, and more stores to add below">
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/steam-games.png" alt="Sippy's Steam Games page with Forza Horizon 6 and other installed Steam games, each with a Play button"></td>
+    <td width="50%"><img src="docs/images/epic-games.png" alt="Sippy's Epic Games page with Grand Theft Auto V Enhanced installed and ready to play"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Forza Horizon 6</b> from Steam</td>
+    <td align="center"><b>GTA V Enhanced</b> from Epic</td>
+  </tr>
+</table>
 
 Sippy is a free, open-source Mac app that runs Windows game stores and games with [Wine](https://www.winehq.org). Pick a store, and Sippy gets the publisher's official installer, runs it in its own *bottle* (a separate Windows environment) and gives you an Open button. Your Epic and Steam games get Play buttons and, if you like, their own icons in Applications. Sippy is a native SwiftUI app with no third-party libraries, released under the MIT License.
 
@@ -33,10 +40,10 @@ Tested on an Apple M5 MacBook Pro with macOS 27, December 2026.
 | **Ubisoft Connect** | 🟡 Sign-in screen | Games not tested. |
 | **EA app** | 🟡 Runs | Sign-in not confirmed; needed a manual fix in testing. |
 | **Quicken Classic** | 🟡 Runs | Needs Microsoft .NET in its bottle; activation not confirmed. |
-| **Rockstar Games Launcher** (on its own) | ❌ Error 17 | Works when GTA V starts it on GameHub's Wine. |
+| **Rockstar Games Launcher** (on its own) | ❌ Error 17 | Works when GTA V Enhanced starts it, set up as in its guide. |
 | **GOG Galaxy** | ❌ No usable window | |
 
-Forza Horizon 6 and GTA V Enhanced need Wine and graphics parts that the GameHub app installs on your Mac; Sippy uses them in place and doesn't ship them. GTA V Enhanced also needs a community graphics fix that Sippy can't include. Per-store detail: [docs/APP_TESTS.md](docs/APP_TESTS.md).
+Forza Horizon 6 and GTA V Enhanced need a Proton 11 Wine build with Apple's Game Porting Toolkit 4, which Sippy doesn't include; their guides ([Forza](docs/FORZA.md), [GTA V](docs/ROCKSTAR.md)) say what to set up. GTA V Enhanced also needs a community graphics fix that Sippy can't include. Per-store detail: [docs/APP_TESTS.md](docs/APP_TESTS.md).
 
 ## Features
 
@@ -69,6 +76,10 @@ Forza Horizon 6 and GTA V Enhanced need Wine and graphics parts that the GameHub
 3. On **Home**, click **Download Wine**.
 4. Under **Available to Add**, click **Add…** on a store and follow its installer. For Epic games, use **Epic Games** in the sidebar instead.
 
+<p align="center">
+  <img src="docs/tutorial-images/en/home.png" width="700" alt="Sippy's Home page: installed stores such as Steam, Epic Games Store and Ubisoft Connect with Open buttons, and more stores to add below">
+</p>
+
 The [tutorial](docs/TUTORIAL.md) walks through each step with screenshots.
 
 ### Requirements
@@ -76,7 +87,7 @@ The [tutorial](docs/TUTORIAL.md) walks through each step with screenshots.
 - macOS 13 Ventura or later
 - On Apple Silicon, [Rosetta 2](https://support.apple.com/en-us/102527): Wine runs as Intel code. macOS offers to install it.
 - About 1 GB for Wine, plus whatever your stores and games need
-- For GTA V Enhanced and Forza Horizon 6: GameHub installed, with its Wine Proton 11.0 and `gptk-4.0-2` downloaded. GTA V Enhanced also needs [the community fix](https://github.com/vnahornyi/GameHub-MacOS-Game-Fixes/tree/main/GTA-V-Enhanced-Epic) in its game folder.
+- For GTA V Enhanced and Forza Horizon 6: a Proton 11 Wine build with Game Porting Toolkit 4 (see their guides). GTA V Enhanced also needs [the community fix](https://github.com/vnahornyi/GameHub-MacOS-Game-Fixes/tree/main/GTA-V-Enhanced-Epic) in its game folder.
 
 ## Limitations
 
@@ -125,4 +136,4 @@ Sippy's own code is under the [MIT License](LICENSE).
 
 Full details: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Sippy is an independent project. It isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, Playground Games, Xbox, GameHub, CodeWeavers, or the Wine project. Product names are trademarks of their owners and identify the software Sippy can install.
+Sippy is an independent project. It isn't affiliated with, endorsed by, or sponsored by Valve, Epic Games, Blizzard Entertainment, Electronic Arts, GOG, Rockstar Games, Ubisoft, Quicken, Playground Games, Xbox, CodeWeavers, or the Wine project. Product names are trademarks of their owners and identify the software Sippy can install.
