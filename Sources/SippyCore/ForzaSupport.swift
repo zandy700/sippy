@@ -132,6 +132,9 @@ public enum ForzaSupport {
             "DYLD_INSERT_LIBRARIES=\(hooks.path)",
             "MGF_ENGINE_FIXES=direct-syscall,once-reentry,timer-overflow,dualstack-ipv4",
             "MGF_FH6_ROSETTA_PACER=60",
+            // MacGameFix's recommended WINENCPU=8, in Proton's form: the game sees 8 processors and
+            // starts fewer worker threads.
+            "WINE_CPU_TOPOLOGY=8:0,1,2,3,4,5,6,7",
             "WINEDEBUG=-all,err+all",
         ].joined(separator: "\n") + "\n"
     }
