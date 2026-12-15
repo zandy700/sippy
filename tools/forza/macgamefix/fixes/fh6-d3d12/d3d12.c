@@ -68,6 +68,9 @@
 int hb_debug;
 #include <winternl.h>
 #include "memfix.h"
+#if MGF_FH6_PROFILE
+#include "sippy_crashcatch.h"   // Sippy: tools/forza, a record of the game's own fatal stop
+#endif
 #include "fiberhook.h"
 #if MGF_FH6_PROFILE
 #include "exception_chain.h"
@@ -1319,6 +1322,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved)
         { char v[8]; if (!(GetEnvironmentVariableA("HB_FH6_MEMFIX", v, sizeof v) == 1 && v[0] == '0')) memfix_install(); }
         { char v[8]; if (GetEnvironmentVariableA("HB_FH6_FIBERFIX", v, sizeof v) == 1 && v[0] == '1') fh_log(fiberhook_install(), 0, 0xF1000000u); }   // opt-in: crashes FH6 at startup on Bridgeplay winecx-11.17
 #if MGF_FH6_PROFILE
+        LOG("sippy crash record: %s", crashcatch_install());
         // The exception chain (exception_chain.h), once nothing above can make this DLL fail to load: ntdll.dll
         // then calls into it for good, so it is pinned first.
         {

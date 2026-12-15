@@ -25,7 +25,7 @@ mkdir -p "$out"
 codesign --force --sign - "$out/sippy-wine-hooks.dylib" >/dev/null
 
 cc="${MINGW_CC:-x86_64-w64-mingw32-gcc}"
-"$cc" -shared -O2 -Wall -Wno-misleading-indentation -Wno-unused-function -static-libgcc -DMGF_FH6_PROFILE=1 \
+"$cc" -shared -O2 -Wall -Wno-misleading-indentation -Wno-unused-function -static-libgcc -DMGF_FH6_PROFILE=1 -I"$here" \
   -o "$out/d3d12-fh6.dll" "$src/fh6-d3d12/d3d12.c" "$src/fh6-d3d12/dxil_shadingrate.c" "$src/fh6-d3d12/inspect.c" \
   "$engine/rosetta-interp/mgf-x64-interp.c" "$src/fh6-d3d12/d3d12.def" -lntdll
 
