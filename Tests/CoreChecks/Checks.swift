@@ -175,10 +175,11 @@ func expectThrows(_ message: String, _ action: () throws -> Void) throws {
         }
         print("PASS: delayed prefix readiness retains its lock; missing prefixes remain unready")
         try await runtimeInstallerChecks(root: root.appendingPathComponent("RuntimeInstaller"))
+        try await wineLogChecks(root: root.appendingPathComponent("WineLog"))
         try windowsIconChecks()
         try await epicChecks(root: root.appendingPathComponent("Epic"), fakeWine: executable)
         try gameHubChecks(root: root.appendingPathComponent("GameHub"))
-        print("All 27 core verification groups passed.")
+        print("All 28 core verification groups passed.")
     }
 }
 

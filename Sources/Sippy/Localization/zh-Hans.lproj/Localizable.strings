@@ -326,3 +326,4 @@
 "Sippy runs one program at a time. Every Windows program in “%@” closes right away, and unsaved work in them is lost. Save first." = "Sippy 一次只运行一个程序。“%@”中的所有 Windows 程序会立即关闭，未保存的内容会丢失。请先保存。";
 "Starting %@ when the program that’s running has closed…" = "正在运行的程序关闭后将启动 %@…";
 "The program that’s running didn’t close. Close it, then start %@ again." = "正在运行的程序没有关闭。请关闭它，然后重新启动 %@。";
+"A Windows program lost its connection to Wine and got stuck, so Sippy stopped it. Open it again to continue." = "一个 Windows 程序与 Wine 断开连接并卡住，Sippy 已将其停止。请重新打开它。";

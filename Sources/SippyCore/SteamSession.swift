@@ -41,8 +41,7 @@ public enum SteamSession {
         var shutdown: Process?
         if !initial.client.isEmpty {
             let invocation = try runtime.launch(prefix: prefix, file: client, arguments: ["-shutdown"])
-            _ = FileManager.default.createFile(atPath: logURL.path, contents: nil)
-            let log = try FileHandle(forWritingTo: logURL)
+            let log = try WineLog.create(logURL)
             defer { try? log.close() }
             let task = Process()
             task.executableURL = invocation.executable
@@ -53,6 +52,7 @@ public enum SteamSession {
             task.standardOutput = log
             task.standardError = log
             try task.run()
+            WineLog.startGuard(for: logURL)
             shutdown = task
         }
 

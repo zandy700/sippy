@@ -72,8 +72,7 @@ public enum WineRunner {
         guard fd >= 0 else { throw CocoaError(.fileWriteNoPermission) }
         guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { Darwin.close(fd); throw BottleError.busy }
         defer { flock(fd, LOCK_UN); Darwin.close(fd) }
-        _ = FileManager.default.createFile(atPath: logURL.path, contents: nil)
-        let output = try FileHandle(forWritingTo: logURL)
+        let output = try WineLog.create(logURL)
         defer { try? output.close() }
         let task = Process()
         task.executableURL = invocation.executable
@@ -83,7 +82,7 @@ public enum WineRunner {
         task.standardOutput = output; task.standardError = output
         let code: Int32 = try await withCheckedThrowingContinuation { continuation in
             task.terminationHandler = { child in continuation.resume(returning: child.terminationStatus) }
-            do { try task.run() } catch { task.terminationHandler = nil; continuation.resume(throwing: error) }
+            do { try task.run(); WineLog.startGuard(for: logURL) } catch { task.terminationHandler = nil; continuation.resume(throwing: error) }
         }
         if code == 0, let prefix = readinessPrefix {
             let deadline = ContinuousClock.now.advanced(by: .seconds(max(0, readinessTimeout)))

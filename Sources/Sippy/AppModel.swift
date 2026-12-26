@@ -61,6 +61,24 @@ import UniformTypeIdentifiers
         // GameHub's Wine builds become choices in Wine settings when GameHub is installed.
         _ = try? GameHubComponents.discover().writeAdapters(into: root.appendingPathComponent("runtime", isDirectory: true))
         epic.attach(to: self)
+        watchLogs()
+    }
+    /// Logs of programs Sippy stopped because they were stuck, so their exit isn't reported as another error.
+    private var stuckLogs: Set<URL> = []
+    static var stuckMessage: String {
+        String(localized: "A Windows program lost its connection to Wine and got stuck, so Sippy stopped it. Open it again to continue.")
+    }
+    private func willStopStuckProgram(_ log: URL) { stuckLogs.insert(log.standardizedFileURL) }
+    private func didStopStuckProgram() { error = Self.stuckMessage; record(Self.stuckMessage) }
+    private func watchLogs() {
+        let folder = store.logsRoot
+        Task.detached(priority: .utility) { [weak self] in
+            await WineLog.watch(folder, stopping: { [weak self] log in
+                await self?.willStopStuckProgram(log)
+            }, stopped: { [weak self] _ in
+                await self?.didStopStuckProgram()
+            })
+        }
     }
     /// Merges one value into settings.json, keeping the others.
     func saveSetting(_ key: String, _ value: String?) throws {
@@ -307,11 +325,11 @@ import UniformTypeIdentifiers
         let executionLog = store.logURL(for: bottle.id)
         lastLog = executionLog
         let result = try await WineRunner.run(invocation, logURL: executionLog, lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
-        guard result.exitCode == 0 else {
+        guard result.exitCode == 0 || stuckLogs.contains(executionLog.standardizedFileURL) else {
             throw NSError(domain: "Sippy", code: Int(result.exitCode), userInfo: [NSLocalizedDescriptionKey: String(localized: "\(file.lastPathComponent) exited with code \(Int(result.exitCode)). Open the log for details.")])
         }
         refresh()
-        if !quittingSteam {
+        if !quittingSteam, !stuckLogs.contains(executionLog.standardizedFileURL) {
             record(String(localized: "\(file.lastPathComponent) finished. Check the Windows app for its result."))
         }
     }
@@ -363,7 +381,9 @@ import UniformTypeIdentifiers
                                                       lockURL: store.directory(bottle.id).appendingPathComponent("operation.lock"))
                 // Launchers often start the game and exit; stay "Running" until the bottle is idle.
                 await WineRunner.waitUntilIdle(runtime: runtime, prefix: prefix)
-                if result.exitCode == 0 {
+                if stuckLogs.contains(log.standardizedFileURL) {
+                    // Already reported when Sippy stopped it.
+                } else if result.exitCode == 0 {
                     record(String(localized: "\(title) closed."))
                 } else {
                     let message = String(localized: "\(title) exited with code \(Int(result.exitCode)). Open the log for details.")
